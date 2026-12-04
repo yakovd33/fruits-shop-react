@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
 import ProductsList from '../components/Admin/ProductsList';
 import NewProduct from '../components/Admin/NewProduct';
@@ -12,44 +12,68 @@ import Coupons from '../components/Admin/Coupons';
 
 const Admin = () => {
     const [ tab, setTab ] = useState('products');
-    const [ showNewProductForm, setShowNewProductForm ] = useState(false);
+    const tabs = [
+        { id: 'products', label: 'מוצרים' },
+        { id: 'deleted-products', label: 'מוצרים שנמחקו' },
+        { id: 'categories', label: 'קטגוריות' },
+        { id: 'orders', label: 'הזמנות' },
+        { id: 'new-product', label: 'מוצר חדש' },
+        { id: 'discounts', label: 'מבצעים' },
+        { id: 'coupons', label: 'קופונים' },
+        { id: 'gifts', label: 'מתנות' },
+        { id: 'cities', label: 'ערים' },
+        { id: 'slider', label: 'סליידר ראשי' }
+    ];
 
     return ( <>
         <Head>
             <link rel="stylesheet" href="/admin/admin.css" />
         </Head>
 
-        <div className="container">
-            <div>
-                <div className="tab-triggers">
-                    <div className={ `tab-trigger ${tab == 'products' ? 'active' : ''}` } onClick={ () => setTab('products') }>מוצרים</div>
-                    <div className={ `tab-trigger ${tab == 'categories' ? 'active' : ''}` } onClick={ () => setTab('categories') }>קטגוריות</div>
-                    <div className={ `tab-trigger ${tab == 'orders' ? 'active' : ''}` } onClick={ () => setTab('orders') }>הזמנות</div>
-                    <div className={ `tab-trigger ${tab == 'new-product' ? 'active' : ''}` } onClick={ () => setTab('new-product') }>מוצר חדש</div>
-                    <div className={ `tab-trigger ${tab == 'discounts' ? 'active' : ''}` } onClick={ () => setTab('discounts') }>מבצעים</div>
-                    <div className={ `tab-trigger ${tab == 'coupons' ? 'active' : ''}` } onClick={ () => setTab('coupons') }>קופונים</div>
-                    <div className={ `tab-trigger ${tab == 'gifts' ? 'active' : ''}` } onClick={ () => setTab('gifts') }>מתנות</div>
-                    <div className={ `tab-trigger ${tab == 'cities' ? 'active' : ''}` } onClick={ () => setTab('cities') }>ערים</div>
-                    <div className={ `tab-trigger ${tab == 'slider' ? 'active' : ''}` } onClick={ () => setTab('slider') }>סליידר ראשי</div>
-                </div>
+        <div className="container admin-container">
+            <section className="admin-page" dir="rtl">
+                <header className="admin-header">
+                    <div>
+                        <span className="admin-eyebrow">ניהול החנות</span>
+                        <h1>מרכז הניהול</h1>
+                        <p>ניהול המוצרים, ההזמנות וההגדרות במקום אחד</p>
+                    </div>
+                    <span className="admin-header-mark" aria-hidden="true">ניהול</span>
+                </header>
+
+                <nav className="tab-triggers" aria-label="ניווט במרכז הניהול" role="tablist">
+                    { tabs.map(({ id, label }) => (
+                        <button
+                            key={ id }
+                            type="button"
+                            id={ `admin-tab-${id}` }
+                            className={ `tab-trigger ${tab === id ? 'active' : ''}` }
+                            role="tab"
+                            aria-selected={ tab === id }
+                            aria-controls="admin-tab-panel"
+                            onClick={ () => setTab(id) }
+                        >
+                            { label }
+                        </button>
+                    )) }
+                </nav>
 
                 <div id="tabs">
-                    <div className={ `tab active`}>
-                        { tab == 'products' && <ProductsList tab={ tab }/> }
-                        { tab == 'categories' && <CategoriesList tab={ tab }/> }
-                        { tab == 'orders' && <OrdersList tab={ tab }/> }
-                        { tab == 'new-product' && <NewProduct tab={ tab }/> }
-                        { tab == 'discounts' && <Discounts tab={ tab }/> }
-                        { tab == 'coupons' && <Coupons tab={ tab }/> }
-                        { tab == 'gifts' && <Gifts tab={ tab }/> }
-                        { tab == 'cities' && <Cities tab={ tab }/> }
-                        { tab == 'slider' && <MainSlider tab={ tab }/> }
+                    <div id="admin-tab-panel" className="tab active" role="tabpanel" aria-labelledby={ `admin-tab-${tab}` }>
+                        { tab === 'products' && <ProductsList key="products" /> }
+                        { tab === 'deleted-products' && <ProductsList key="deleted-products" deleted /> }
+                        { tab === 'categories' && <CategoriesList tab={ tab }/> }
+                        { tab === 'orders' && <OrdersList tab={ tab }/> }
+                        { tab === 'new-product' && <NewProduct tab={ tab }/> }
+                        { tab === 'discounts' && <Discounts tab={ tab }/> }
+                        { tab === 'coupons' && <Coupons tab={ tab }/> }
+                        { tab === 'gifts' && <Gifts tab={ tab }/> }
+                        { tab === 'cities' && <Cities tab={ tab }/> }
+                        { tab === 'slider' && <MainSlider tab={ tab }/> }
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-
-
     </> );
 }
  

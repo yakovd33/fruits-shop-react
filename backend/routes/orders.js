@@ -85,6 +85,10 @@ router.post("/", async function (req, res, next) {
 			
 			let product = await Product.findOne({ _id: productId });
 
+			if (product && product.isDeleted) {
+				return res.status(400).json({ msg: `המוצר ${product.name} אינו זמין עוד. יש להסיר אותו מהעגלה לפני ההזמנה.` });
+			}
+
 			if (product) {
 				let price = product.salePrice ? product.salePrice : product.price;
 
@@ -102,6 +106,12 @@ router.post("/", async function (req, res, next) {
 		}
 
 		const cartSubtotal = final_price;
+		if (req.body.gift) {
+			const giftProduct = await Product.findOne({ id: req.body.gift });
+			if (giftProduct && giftProduct.isDeleted) {
+				return res.status(400).json({ msg: 'המתנה שנבחרה אינה זמינה עוד. יש לבחור מתנה אחרת.' });
+			}
+		}
 		let couponDiscount = 0;
 
 		if (req.body.couponCode) {

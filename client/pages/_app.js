@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Layout from "../components/Layout";
 import "../styles/globals.css";
 import "../styles/responsive.css";
+import "../styles/exotic-home.css";
 import Script from 'next/script';
 import globalStore from '../stores/GlobalStore';
 import { ProductPopup } from '../components/Layout/ProductPopup';

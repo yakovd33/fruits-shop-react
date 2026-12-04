@@ -1,14 +1,22 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image';
+import { AiOutlineArrowLeft } from 'react-icons/ai'
 
-const MENU_BASE_WIDTH = 640;
-const MENU_MIN_WIDTH = 280;
-const MENU_GUTTER = 20;
+const MENU_BASE_WIDTH = 560;
+const MENU_WIDE_WIDTH = 740;
+const MENU_MIN_WIDTH = 300;
+const MENU_GUTTER = 28;
 
-const HeaderBottomLink = ({ categoryId, href, title, subCategories }) => {
+const HeaderBottomLink = ({ categoryId, href, title, menuImage, subCategories, fallbackSubCategories = [] }) => {
     const [ showSubcategories, setShowSubCategories ] = useState(false);
-    const [ menuPosition, setMenuPosition ] = useState({ left: 0, width: MENU_BASE_WIDTH, arrowOffset: 40 });
+    const [ menuPosition, setMenuPosition ] = useState({ left: 16, width: MENU_BASE_WIDTH, arrowOffset: 40 });
+    const dbSubCategories = (subCategories || []).filter((sub) => (sub.category == categoryId));
+    const linkSubCategories = dbSubCategories.length > 0
+        ? dbSubCategories
+        : (fallbackSubCategories || []).map((name) => ({ name, category: categoryId }));
+    const hasMany = linkSubCategories.length > 6;
+    const resolvedMenuImage = menuImage || (categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
+    const isTransparentCutout = Boolean(menuImage);
 
     const handleOver = () => {
         const linkElement = document.getElementById(`category-link-${categoryId}`);
@@ -18,13 +26,14 @@ const HeaderBottomLink = ({ categoryId, href, title, subCategories }) => {
         }
 
         const rect = linkElement.getBoundingClientRect();
-        const viewportWidth = window.innerWidth || MENU_BASE_WIDTH;
-        const menuWidth = Math.max(MENU_MIN_WIDTH, Math.min(MENU_BASE_WIDTH, viewportWidth - MENU_GUTTER * 2));
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth || MENU_BASE_WIDTH;
+        const desiredWidth = hasMany ? MENU_WIDE_WIDTH : MENU_BASE_WIDTH;
+        const menuWidth = Math.max(MENU_MIN_WIDTH, Math.min(desiredWidth, viewportWidth - MENU_GUTTER * 2));
         const rawLeft = rect.left + rect.width / 2 - menuWidth / 2;
         const maxLeft = Math.max(MENU_GUTTER, viewportWidth - menuWidth - MENU_GUTTER);
         const clampedLeft = Math.min(Math.max(rawLeft, MENU_GUTTER), maxLeft);
         const linkCenterWithinMenu = rect.left + rect.width / 2 - clampedLeft;
-        const arrowOffset = Math.min(Math.max(linkCenterWithinMenu - 12, 24), menuWidth - 24);
+        const arrowOffset = Math.min(Math.max(linkCenterWithinMenu - 10, 24), menuWidth - 34);
 
         setMenuPosition({ left: clampedLeft, width: menuWidth, arrowOffset });
         setShowSubCategories(true);
@@ -39,8 +48,6 @@ const HeaderBottomLink = ({ categoryId, href, title, subCategories }) => {
             setShowSubCategories(false);
         }
     }
-
-    const linkSubCategories = subCategories.filter((sub) => (sub.category == categoryId));
     
   return (
     <>
@@ -50,7 +57,7 @@ const HeaderBottomLink = ({ categoryId, href, title, subCategories }) => {
 
         { linkSubCategories.length > 0 && 
             <div
-                className={`subcategories-menu ${showSubcategories && categoryId ? 'show' : ''}`}
+                className={`subcategories-menu ${showSubcategories && categoryId ? 'show' : ''} ${resolvedMenuImage ? 'has-image' : ''} ${isTransparentCutout ? 'has-cutout-image' : ''}`.trim()}
                 style={{
                     left: menuPosition.left,
                     width: menuPosition.width,
@@ -74,21 +81,22 @@ const HeaderBottomLink = ({ categoryId, href, title, subCategories }) => {
                             <Link
                                 key={`${sub._id || sub.id || sub.name}-${categoryId}`}
                                 href={`${href}/?subcategory=${sub.name}`}
+                                className="submenu-link-item"
                             >
-                                { sub.name }
+                                <span className="submenu-link-label">{ sub.name }</span>
+                                <span className="submenu-link-arrow" aria-hidden="true">
+                                    <AiOutlineArrowLeft />
+                                </span>
                             </Link>
                         )) }
                     </div>
 
-                    { categoryId < 6 &&
+                    { resolvedMenuImage &&
                         <div className="subcategories-menu-image">
-                            <Image
-                                src={`/images/header-categories/${ categoryId }.jpeg`}
-                                height={300}
-                                width={200}
-                                placeholder="blur"
-                                blurDataURL="URL"
+                            <img
+                                src={resolvedMenuImage}
                                 alt={ title }
+                                loading="lazy"
                             />
                         </div>
                     }

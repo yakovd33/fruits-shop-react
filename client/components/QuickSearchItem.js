@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import globalStore from '../stores/GlobalStore';
 
-const QuickSearchItem = ({ product, cartItems = [], setCartItems }) => {
+const QuickSearchItem = ({ product, cartItems = [], setCartItems, onSelectProduct }) => {
     const hasProduct = Boolean(product);
 
     const thumbSrc = useMemo(() => {
@@ -47,12 +48,20 @@ const QuickSearchItem = ({ product, cartItems = [], setCartItems }) => {
         });
     };
 
+    const handleOpenProduct = () => {
+        if (!product) return;
+        globalStore.popupProduct = product;
+        if (typeof onSelectProduct === 'function') {
+            onSelectProduct();
+        }
+    };
+
     if (!hasProduct) {
         return null;
     }
 
     return (
-        <div className="quick-search-item">
+        <div className="quick-search-item" onClick={handleOpenProduct} role="button" tabIndex={0}>
             <div className="quick-search-thumb">
                 { thumbSrc ? (
                     <img src={thumbSrc} alt={product.name} loading="lazy" />

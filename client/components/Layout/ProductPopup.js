@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { AiOutlineArrowLeft, AiOutlineArrowRight } from 'react-icons/ai';
+import { AiOutlineArrowLeft, AiOutlineArrowRight, AiOutlineShoppingCart } from 'react-icons/ai';
 import { TbTrash } from 'react-icons/tb';
 import globalStore from '../../stores/GlobalStore';
 import { addToCartAnimation } from '../../helpers/CartHelper';
@@ -57,6 +57,9 @@ export const ProductPopup = ({ product, cartItems = [], setCartItems }) => {
     const actualSalePrice = isKgSelection ? salePricePerKg : salePricePerUnit;
     const currentPrice = actualSalePrice || actualPrice;
     const comparePrice = actualSalePrice ? actualPrice : null;
+    const discountPercent = comparePrice && comparePrice > currentPrice
+        ? Math.round(((comparePrice - currentPrice) / comparePrice) * 100)
+        : 0;
     const priceKgDisplay = salePricePerKg || pricePerKg;
     const displayUnit = unitLabels[selectedUnit] || unitLabels[unitType] || selectedUnit || 'יחידה';
     const minSelectableAmount = Number(product?.minAmount) || 1;
@@ -345,6 +348,9 @@ export const ProductPopup = ({ product, cartItems = [], setCartItems }) => {
                                 { currentPrice && <span className="price-current">{ currentPrice }₪</span> }
                                 { comparePrice && <span className="price-compare">{ comparePrice }₪</span> }
                                 <span className="price-unit">/ { displayUnit }</span>
+                                { discountPercent > 0 && (
+                                    <span className="product-popup-discount-pill">-{ discountPercent }%</span>
+                                ) }
                             </div>
                             { priceKgDisplay && (
                                 <div className="product-popup-price-secondary">{ priceKgDisplay }₪ לק"ג</div>
@@ -379,18 +385,33 @@ export const ProductPopup = ({ product, cartItems = [], setCartItems }) => {
                         ) }
 
                         <div className="product-popup-actions">
-                            { existingCartAmount > 0 && (
-                                <p className="product-popup-cart-note">כבר בעגלה { existingCartAmount } { displayUnit }</p>
+                            { existingCartAmount > 0 ? (
+                                <>
+                                    <p className="product-popup-cart-note">בסל כרגע: { existingCartAmount } { displayUnit }</p>
+                                    <div className="product-popup-actions-row">
+                                        <div className="product-popup-quantity" aria-label="בחירת כמות">
+                                            <button type="button" onClick={ handleQuantityMinus } aria-label="הפחת כמות">
+                                                { existingCartAmount <= minSelectableAmount ? <TbTrash /> : '-' }
+                                            </button>
+                                            <span className="product-popup-quantity-value">{ quantityDisplay }</span>
+                                            <button type="button" onClick={ handleQuantityPlus } aria-label="הוסף כמות">+</button>
+                                            <span className="product-popup-quantity-unit">{ displayUnit }</span>
+                                        </div>
+                                        <span className="product-popup-total-chip">{ subtotalDisplay }₪</span>
+                                    </div>
+                                </>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="product-popup-add-cta"
+                                    onClick={ handleQuantityPlus }
+                                    disabled={ !canAddToCart }
+                                >
+                                    <AiOutlineShoppingCart />
+                                    <span>הוספה לעגלה</span>
+                                    { currentPrice ? <span className="product-popup-add-cta-price">• { perUnitDisplay }₪</span> : null }
+                                </button>
                             ) }
-                            <div className="product-popup-actions-row">
-                                <div className="product-popup-quantity" aria-label="בחירת כמות">
-                                    <button type="button" onClick={ handleQuantityMinus } disabled={ existingCartAmount <= 0 }>-</button>
-                                    <span className="product-popup-quantity-value">{ quantityDisplay || 0 }</span>
-                                    <button type="button" onClick={ handleQuantityPlus }>+</button>
-                                    <span className="product-popup-quantity-unit">{ displayUnit }</span>
-                                </div>
-                                <span className="product-popup-total-chip">{ subtotalDisplay }₪</span>
-                            </div>
                         </div>
                     </div>
                 </div>

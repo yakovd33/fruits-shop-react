@@ -15,7 +15,9 @@ const ProductSchema = new mongoose.Schema({
     badge: { type: String, required: false, default: null },
     isHomepage: { type: Boolean, default: false },
     isRecommended: { type: Boolean, default: false },
-    subCategory: { type: String }
+    isDeleted: { type: Boolean, default: false },
+    subCategory: { type: String },
+    accentColor: { type: String, default: '' }
 });
 
 module.exports = mongoose.model('Product', ProductSchema);

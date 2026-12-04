@@ -16,7 +16,7 @@ const GiftItem = ({ gift, gifts, setGifts }) => {
 
     useEffect(() => {
         // Get product details
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/products/${ gift.productId }`).then((res) => {
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/products/admin/${ gift.productId }`).then((res) => {
             setProduct(res.data);
         });
     }, []);

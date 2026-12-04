@@ -78,21 +78,20 @@ const CartSuggestions = ({
 		return (
 			<div className="cart-suggestions-inline" aria-label="מוצרים מומלצים להוספה לעגלה">
 				<Carousel
-					slideSize="33.3333%"
-					slideGap="md"
+					slideSize="50%"
+					slideGap="sm"
 					align="start"
 					dragFree
-					loop={ products.length > 3 }
+					loop={ products.length > 2 }
 					withIndicators={ false }
 					withControls={ hasMultipleSlides }
-					controlSize={ 38 }
+					controlSize={ 32 }
 					dir="rtl"
 					plugins={ hasMultipleSlides ? [ autoplay.current ] : [] }
 					onMouseEnter={ hasMultipleSlides ? autoplay.current.stop : undefined }
 					onMouseLeave={ hasMultipleSlides ? autoplay.current.reset : undefined }
 					breakpoints={ [
-						{ maxWidth: 1100, slideSize: '50%' },
-						{ maxWidth: 640, slideSize: '85%' },
+						{ maxWidth: 480, slideSize: '82%' },
 					] }
 				>
 					{ carouselSlides }

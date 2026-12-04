@@ -39,6 +39,8 @@ const HeaderSearch = ({ cartItems, setCartItems, variant = 'desktop' }) => {
         { searchOpen &&
             <HeaderSearchResults
                 products={searchResults}
+                keywords={keywords}
+                onClose={() => setSearchOpen(false)}
                 cartItems={cartItems}
                 setCartItems={setCartItems}
                 rootId={resultsId}

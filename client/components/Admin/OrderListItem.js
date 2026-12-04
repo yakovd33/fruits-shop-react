@@ -21,7 +21,7 @@ const OrderListItem = ({ order, orders, setOrders }) => {
 	// Get the gift
 	useEffect(() => {
 		if (order.gift) {
-			axios.get(`${process.env.NEXT_PUBLIC_API_URL}/products/${ order.gift }`).then((res) => {
+			axios.get(`${process.env.NEXT_PUBLIC_API_URL}/products/admin/${ order.gift }`).then((res) => {
 				setGift(res.data);
 			});
 		}

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import Script from 'next/script'
 import { useRouter } from 'next/router';
 
 import Header from "./Header";
@@ -32,8 +31,6 @@ const Layout = ({ children, cartItems, setCartItems }) => {
                 </main>
                 <Footer/>
             </div>
-
-            <Script src="https://cdn.enable.co.il/licenses/enable-L804575kdnhulif-0221-25262/init.js?ver=1.3.2" strategy="lazyOnload"/>
         </div>
     );
 }

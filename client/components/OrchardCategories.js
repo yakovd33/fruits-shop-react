@@ -50,6 +50,9 @@ const OrchardCategories = ({
 					) : null }
 				</div>
 				<div className="orchard-card-body">
+					{ item.badge ? (
+						<span className="orchard-card-badge">{ item.badge }</span>
+					) : null }
 					<h3>{ item.title }</h3>
 					{ item.subtitle && <small>{ item.subtitle }</small> }
 					<p>{ item.description }</p>
@@ -87,6 +90,20 @@ const OrchardCategories = ({
 				{ banner ? (
 					<div className="orchard-banner-card">
 						<img src={ banner.image } alt={ banner.alt } loading="lazy" />
+						<div className="orchard-banner-overlay" aria-hidden="true"></div>
+						{ (banner.eyebrow || banner.title || banner.description || banner.ctaLabel) ? (
+							<div className="orchard-banner-content">
+								{ banner.eyebrow ? <span className="orchard-banner-eyebrow">{ banner.eyebrow }</span> : null }
+								{ banner.title ? <h3>{ banner.title }</h3> : null }
+								{ banner.description ? <p>{ banner.description }</p> : null }
+								{ banner.ctaLabel ? (
+									<button type="button" className="orchard-banner-cta" onClick={ handleCtaClick }>
+										<span>{ banner.ctaLabel }</span>
+										<AiOutlineArrowLeft />
+									</button>
+								) : null }
+							</div>
+						) : null }
 					</div>
 				) : null }
 				<div className="orchard-column orchard-column--left">

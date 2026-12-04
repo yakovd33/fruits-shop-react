@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import CartItem from "./CartItem";
-import { AiOutlineClose } from 'react-icons/ai';
+import { AiOutlineShoppingCart } from 'react-icons/ai';
+import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import OrderForm from '../OrderForm';
 import axios from 'axios';
 import CartSuggestions from './CartSuggestions';
@@ -20,6 +21,9 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
     const [ couponMessageType, setCouponMessageType ] = useState(null);
     const [ couponLoading, setCouponLoading ] = useState(false);
     const [ appliedCoupon, setAppliedCoupon ] = useState(null);
+    const [ isBadgeBumping, setIsBadgeBumping ] = useState(false);
+    const openScrollYRef = useRef(0);
+    const prevItemCountRef = useRef(cartItems.length);
 
     const formatMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -229,6 +233,37 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
 
     const isPageVariant = variant === 'page';
 
+    // Pulse the floating dock badge subtly when items are added
+    useEffect(() => {
+        if (cartItems.length > prevItemCountRef.current) {
+            setIsBadgeBumping(true);
+            const timer = setTimeout(() => setIsBadgeBumping(false), 420);
+            prevItemCountRef.current = cartItems.length;
+            return () => clearTimeout(timer);
+        }
+        prevItemCountRef.current = cartItems.length;
+    }, [ cartItems.length ]);
+
+    // Auto-collapse the floating cart when the user scrolls the page
+    useEffect(() => {
+        if (isPageVariant || !cartTog || orderFormTog || typeof window === 'undefined') {
+            return;
+        }
+
+        openScrollYRef.current = window.scrollY;
+
+        const handleScrollCollapse = () => {
+            if (Math.abs(window.scrollY - openScrollYRef.current) > 70) {
+                if (typeof setCartTog === 'function') {
+                    setCartTog(false);
+                }
+            }
+        };
+
+        window.addEventListener('scroll', handleScrollCollapse, { passive: true });
+        return () => window.removeEventListener('scroll', handleScrollCollapse);
+    }, [ isPageVariant, cartTog, orderFormTog, setCartTog ]);
+
     const toggleCartPanel = () => {
         if (typeof setCartTog === 'function') {
             setCartTog(!cartTog);
@@ -254,8 +289,9 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
     const cartInner = (
         <>
             <header className="cart-header">
-                <div>
-                    <h3>סל הקניות שלכם</h3>
+                <div className="cart-header-title">
+                    <span className="cart-header-eyebrow">הסל הבוטיקי שלך</span>
+                    <h3>סל הקניות</h3>
                 </div>
                 <div className="cart-header-actions">
                     <span className="cart-pill">{ cartCount } פריטים</span>
@@ -263,10 +299,11 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
                         <button
                             type="button"
                             className="cart-close"
-                            onClick={ toggleCartPanel }
-                            aria-label="סגירת סל הקניות"
+                            onClick={ closeCartPanel }
+                            aria-label="קיפול סל הקניות"
+                            title="קיפול העגלה"
                         >
-                            <AiOutlineClose />
+                            <FaChevronDown />
                         </button>
                     ) }
                 </div>
@@ -380,21 +417,46 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
     }
 
     return (
-        <div id="cart-wrap">
+        <div id="cart-wrap" className={`floating-cart-root ${ (cartTog && !orderFormTog) ? 'is-expanded' : 'is-collapsed' }`}>
             <div
                 id="cart-bg"
-                className={ `${ (cartTog || orderFormTog) ? 'active' : '' }` }
+                className={ `floating-cart-backdrop ${ (cartTog || orderFormTog) ? 'active' : '' }` }
                 onClick={ () => {
-                    toggleCartPanel();
+                    closeCartPanel();
                     setOrderFormTog(false);
                 } }
             ></div>
 
-            <aside id="cart" className={ `${ (cartTog && !orderFormTog) ? 'active' : '' }`}>
+            {/* Compact Floating Pill Dock (Bottom-Left) */}
+            { !orderFormTog && (
+                <button
+                    type="button"
+                    className={`floating-cart-pill ${ isBadgeBumping ? 'is-bumping' : '' } ${ cartTog ? 'is-hidden' : '' }`}
+                    onClick={ toggleCartPanel }
+                    aria-label="פתיחת סל הקניות"
+                >
+                    <span className="floating-cart-pill-icon">
+                        <AiOutlineShoppingCart />
+                        <span className="floating-cart-pill-count">{ cartCount }</span>
+                    </span>
+                    <span className="floating-cart-pill-meta">
+                        <span className="floating-cart-pill-label">הסל שלי</span>
+                        <strong>{ formatMoney(cartSum) }₪</strong>
+                    </span>
+                    <span className="floating-cart-pill-chevron" aria-hidden="true">
+                        <FaChevronUp />
+                    </span>
+                </button>
+            ) }
+
+            {/* Compact Floating Card (Bottom-Left) */}
+            <aside
+                id="cart"
+                className={ `floating-cart-card ${ (cartTog && !orderFormTog) ? 'active' : '' }` }
+                aria-hidden={ !(cartTog && !orderFormTog) }
+            >
                 { cartInner }
             </aside>
-
-            <CartSuggestions cartTog={ cartTog } orderFormTog={ orderFormTog } cartItems={ cartItems } setCartItems={ setCartItems } />
 
             { orderFormTog && <OrderForm setOrderFormTog={ setOrderFormTog } /> }
         </div>

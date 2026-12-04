@@ -7,6 +7,7 @@ A Next.js MERN app for selling fruits and vegetables. Includes a rich feature ad
 ## Features
 
 - Adding Products
+- Soft-delete and restore products from the admin panel, including bulk deletion of selected search results
 - Set Discounts
 - Product filtering
 - Set Gifts

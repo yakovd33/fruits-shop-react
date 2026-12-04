@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import ProductColorPicker from './ProductColorPicker';
 
 const EditProduct = ({ id, product, setShowEdit }) => {
     const [ categories, setCategoreis ] = useState([
@@ -58,6 +59,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
     const [ isHomepage, setIsHomepage ] = useState(product.isHomepage);
     const [ subCategories, setSubCategories ] = useState([]);
     const [ subCategory, setSubCategory ] = useState(product.subCategory);
+    const [ accentColor, setAccentColor ] = useState(product.accentColor || '');
 
     useEffect(() => {
         // Get subcategories
@@ -85,7 +87,8 @@ const EditProduct = ({ id, product, setShowEdit }) => {
             isHomepage,
             subCategory,
             priceKg,
-            salePriceKg
+            salePriceKg,
+            accentColor
         }).then((res) => {
             setFeedback(res.data);
 
@@ -183,6 +186,14 @@ const EditProduct = ({ id, product, setShowEdit }) => {
 
                 <div className="input-group">
                     <input type="text" placeholder="שילוט" value={ badge } onChange={ (e) => setBadge(e.target.value) } className="input-box" />
+                </div>
+
+                <div className="input-group">
+                    <ProductColorPicker
+                        value={ accentColor }
+                        onChange={ setAccentColor }
+                        productName={ name }
+                    />
                 </div>
 
                 <div className="input-group">

@@ -1,41 +1,55 @@
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import ProductShowcase from "../../components/ProductShowcase";
 import InfiniteScroll from 'react-infinite-scroll-component';
+import { AiOutlineSearch, AiOutlineClose } from 'react-icons/ai';
+
+import { EXOTIC_CATEGORY_MAP } from '../../helpers/exoticCategories';
 
 const categoriesTitles = {
-    1: 'ירקות',
-    2: 'פירות',
+    1: EXOTIC_CATEGORY_MAP[1]?.title || 'ירקות מיוחדים',
+    2: EXOTIC_CATEGORY_MAP[2]?.title || 'פירות אקזוטיים',
     3: 'מעדנייה',
-    4: 'ירק ופטריות',
+    4: EXOTIC_CATEGORY_MAP[4]?.title || 'עלים ופטריות',
     5: 'מזווה',
     6: 'יבשים',
-    7: 'מבצעים',
-    25: 'המיוחדים',
-    28: 'מארזים'
+    7: EXOTIC_CATEGORY_MAP[7]?.title || 'מבצעים',
+    25: EXOTIC_CATEGORY_MAP[25]?.title || 'המיוחדים',
+    28: EXOTIC_CATEGORY_MAP[28]?.title || 'מארזים'
 }
 
 const categoryMeta = {
     1: {
-        eyebrow: 'חקלאות ישראלית',
-        description: 'ירקות שנקטפו השבוע ממשקים מקומיים, עוברים מיון ידני ומגיעים אליכם כשהם בשיא הטריות.',
-        highlights: [ 'ללא ריסוס עודף', 'קטיף בוקר' ]
+        eyebrow: EXOTIC_CATEGORY_MAP[1]?.eyebrow || 'ירקות שף ובוטיק',
+        description: EXOTIC_CATEGORY_MAP[1]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[1]?.highlights || [ 'קטיף יומי', 'זנים מיוחדים' ]
     },
     2: {
-        eyebrow: 'מתיקות טבעית',
-        description: 'פירות מובחרים שנבחרו אחד אחד כדי לשמור על עסיסיות, טעם וריח של שוק פתוח.',
-        highlights: [ 'מיון ידני', 'מגיע קר ומוכן לאכילה' ]
+        eyebrow: EXOTIC_CATEGORY_MAP[2]?.eyebrow || 'טרופיים ונדירים',
+        description: EXOTIC_CATEGORY_MAP[2]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[2]?.highlights || [ 'בחירה ידנית', 'קירור עד הדלת' ]
     },
-    3: {
-        eyebrow: 'טעמים מהדלי',
-        description: 'גבינות, ממרחים ומעדני בית שנרקחים בקבוצות קטנות עם חומרי גלם טריים בלבד.',
-        highlights: [ 'ייצור ביתי', 'כשר ופיקוח מלא' ]
+    4: {
+        eyebrow: EXOTIC_CATEGORY_MAP[4]?.eyebrow || 'ירוקים ופטריות שף',
+        description: EXOTIC_CATEGORY_MAP[4]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[4]?.highlights || [ 'נקי וטרי', 'איכות מסעדות' ]
+    },
+    7: {
+        eyebrow: EXOTIC_CATEGORY_MAP[7]?.eyebrow || 'הזדמנות השבוע',
+        description: EXOTIC_CATEGORY_MAP[7]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[7]?.highlights || [ 'מחיר מיוחד', 'מתעדכן מדי שבוע' ]
+    },
+    25: {
+        eyebrow: EXOTIC_CATEGORY_MAP[25]?.eyebrow || 'מהדורה מוגבלת',
+        description: EXOTIC_CATEGORY_MAP[25]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[25]?.highlights || [ 'כמות מוגבלת', 'נדיר בעונה' ]
     },
     28: {
-        eyebrow: 'מארזים מיוחדים',
-        description: 'חבילות מתנה ממותגות לאירועים, לקוחות עסקיים או פשוט כדי לפנק את המשפחה.',
-        highlights: [ 'אפשרות למיתוג אישי', 'משלוח עד פתח הבית' ]
+        eyebrow: EXOTIC_CATEGORY_MAP[28]?.eyebrow || 'מתנה ואירוח',
+        description: EXOTIC_CATEGORY_MAP[28]?.description,
+        highlights: EXOTIC_CATEGORY_MAP[28]?.highlights || [ 'אריזת מתנה', 'משלוח מהיר' ]
     }
 };
 
@@ -47,12 +61,10 @@ const defaultCategoryMeta = {
 
 const CategoryLoader = () => (
     <div className="category-loader" role="status" aria-live="polite">
-        <div className="category-loader-dots">
-            <span className="category-loader-dot" />
-            <span className="category-loader-dot" />
-            <span className="category-loader-dot" />
+        <div className="category-loader-pill">
+            <span className="category-loader-spinner" aria-hidden="true" />
+            <span className="category-loader-label">טוען מוצרים טריים...</span>
         </div>
-        <p className="category-loader-label">טוען מוצרים טריים...</p>
     </div>
 );
 
@@ -67,6 +79,11 @@ const Category = ({ cartItems, setCartItems }) => {
     const [pageLoaded, setPageLoaded] = useState(false);
     const [categorySubcategories, setCategorySubcategories] = useState([]);
     const [subcategoriesLoading, setSubcategoriesLoading] = useState(false);
+    const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+    useEffect(() => {
+        setHeroImgFailed(false);
+    }, [cid]);
 
     const loadProducts = () => {
         if (!router.isReady || !cid) {
@@ -90,7 +107,7 @@ const Category = ({ cartItems, setCartItems }) => {
                 setProducts((prevProducts) => prevProducts.concat(res.data.products));
             }
 
-            if (!res.data.products.length) {
+            if (!res.data.products.length || res.data.products.length < 16) {
                 setHasMore(false);
             }
         });
@@ -154,41 +171,97 @@ const Category = ({ cartItems, setCartItems }) => {
         router.push(href);
     };
 
-    const resolvedTitle = subcategory || categoriesTitles[cid] || 'קטגוריה';
+    const baseCategoryTitle = categoriesTitles[cid] || 'קטגוריה';
+    const resolvedTitle = subcategory || baseCategoryTitle;
     const meta = categoryMeta[cid] || defaultCategoryMeta;
-    const resultsLabel = products.length ? `${products.length} מוצרים זמינים ברשימה` : 'טרם נוספו מוצרים להצגה';
+    const heroImageSrc = EXOTIC_CATEGORY_MAP[cid]?.menuImage || `/images/categories/${ cid }.jpeg`;
+    const isCutoutHero = Boolean(EXOTIC_CATEGORY_MAP[cid]?.menuImage);
+    const resultsLabel = products.length ? `${products.length} מוצרים` : 'אין מוצרים להצגה';
     const hasSubcategoryFilters = categorySubcategories.length > 0;
 
     return (
-        <>
-            <section className="category-hero">
-                <img className="category-hero-media" src={ `/images/categories/${ cid }.jpeg` } alt={ resolvedTitle } />
-                <div className="category-hero-overlay"></div>
-                <div className="container category-hero-content">
+        <main className="category-page">
+            <section className="category-hero-boutique">
+                <div className="store-container category-hero-grid">
                     <div className="category-hero-copy">
+                        <nav className="category-breadcrumbs" aria-label="פירורי לחם">
+                            <Link href="/">דף הבית</Link>
+                            <span>/</span>
+                            { subcategory ? (
+                                <>
+                                    <button type="button" onClick={() => handleSubcategoryFilter(null)}>{ baseCategoryTitle }</button>
+                                    <span>/</span>
+                                    <strong>{ subcategory }</strong>
+                                </>
+                            ) : (
+                                <strong>{ baseCategoryTitle }</strong>
+                            ) }
+                        </nav>
+
                         <h1>{ resolvedTitle }</h1>
+                        { meta.description && <p>{ meta.description }</p> }
                     </div>
+
+                    { !heroImgFailed && cid && (
+                        <div className={`category-hero-thumb ${isCutoutHero ? 'is-cutout' : ''}`}>
+                            <img
+                                src={ heroImageSrc }
+                                alt={ resolvedTitle }
+                                onError={ () => setHeroImgFailed(true) }
+                            />
+                        </div>
+                    ) }
                 </div>
             </section>
 
-            <section className="container category-content">
-                <div id="home-main-content">
-                    { hasSubcategoryFilters && (
-                        <div className="subcategory-filter-card">
-                            <div className="subcategory-filter-head">
-                                { subcategory ? (
-                                    <button type="button" className="subcategory-reset-btn" onClick={ () => handleSubcategoryFilter(null) }>
-                                        ניקוי סינון
+            <section className="store-container category-content-boutique">
+                <div className="category-toolbar">
+                    <div className="category-toolbar-top">
+                        <div className="category-toolbar-meta">
+                            <h2>מוצרים בקטגוריה</h2>
+                            <span className="category-count-pill">{ resultsLabel }</span>
+                        </div>
+
+                        <form
+                            action=""
+                            id="products-search-form"
+                            className="store-search-form"
+                            onSubmit={(e) => e.preventDefault()}
+                        >
+                            <div className="store-search-box">
+                                <AiOutlineSearch className="store-search-icon" aria-hidden="true" />
+                                <input
+                                    type="text"
+                                    placeholder={`חיפוש ב${resolvedTitle}...`}
+                                    value={searchKeywords}
+                                    onChange={(e) => setSearchKeywords(e.target.value)}
+                                    id="product-search-input"
+                                />
+                                { searchKeywords ? (
+                                    <button
+                                        type="button"
+                                        className="store-search-clear"
+                                        onClick={() => setSearchKeywords('')}
+                                        aria-label="נקה חיפוש"
+                                    >
+                                        <AiOutlineClose />
                                     </button>
                                 ) : null }
                             </div>
+                        </form>
+                    </div>
+
+                    { hasSubcategoryFilters && (
+                        <div className="category-subfilter-row">
                             { subcategoriesLoading ? (
                                 <p className="subcategory-filter-loading">טוען תתי קטגוריות...</p>
                             ) : (
-                                <div className="subcategory-filter-scroll">
+                                <div className="store-filter-bar" role="tablist" aria-label="תתי קטגוריות">
                                     <button
                                         type="button"
-                                        className={`subcategory-pill ${!subcategory ? 'active' : ''}`}
+                                        role="tab"
+                                        aria-selected={!subcategory}
+                                        className={`store-filter-chip ${!subcategory ? 'is-active' : ''}`}
                                         onClick={ () => handleSubcategoryFilter(null) }
                                     >
                                         הכל
@@ -196,8 +269,10 @@ const Category = ({ cartItems, setCartItems }) => {
                                     { categorySubcategories.map((item) => (
                                         <button
                                             type="button"
+                                            role="tab"
+                                            aria-selected={subcategory === item.name}
                                             key={ item._id || item.name }
-                                            className={`subcategory-pill ${subcategory === item.name ? 'active' : ''}`}
+                                            className={`store-filter-chip ${subcategory === item.name ? 'is-active' : ''}`}
                                             onClick={ () => handleSubcategoryFilter(item.name) }
                                         >
                                             { item.name }
@@ -207,47 +282,41 @@ const Category = ({ cartItems, setCartItems }) => {
                             ) }
                         </div>
                     ) }
+                </div>
 
-                    <div className="category-search-header">
-                        <div>
-                            <span className="home-eyebrow subtle">חיפוש מהיר</span>
-                            <h2>מצאו את { resolvedTitle } שאתם אוהבים</h2>
-                        </div>
-                        <span className="category-result-chip">{ resultsLabel }</span>
+                { !products.length && (
+                    <div className="category-empty-state">
+                        <h3>לא נמצאו מוצרים תואמים</h3>
+                        <p>נסו לשנות את מילות החיפוש או לחזור לכל הקטגוריה.</p>
+                        { (searchKeywords || subcategory) && (
+                            <button
+                                type="button"
+                                className="store-btn-primary"
+                                onClick={() => {
+                                    setSearchKeywords('');
+                                    handleSubcategoryFilter(null);
+                                }}
+                            >
+                                הצג את כל המוצרים
+                            </button>
+                        ) }
                     </div>
+                ) }
 
-                    <form action="" id="products-search-form" className="category-search-form">
-                        <span className="category-search-icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0-2C6.582 2 3 5.582 3 10s3.582 8 8 8a7.952 7.952 0 0 0 4.9-1.7l4.4 4.4 1.4-1.4-4.4-4.4A7.952 7.952 0 0 0 19 10c0-4.418-3.582-8-8-8z" fill="currentColor" />
-                            </svg>
-                        </span>
-                        <input
-                            type="text"
-                            placeholder="חפש/י מוצרים, זנים או מותגים"
-                            value={searchKeywords}
-                            onChange={(e) => setSearchKeywords(e.target.value)}
-                            id="product-search-input"
-                            className="category-search-input"
-                        />
-                    </form>
-
-                    { !products.length && <p id="no-products-found-p">לא נמצאו מוצרים התואמים את החיפוש.</p> }
-
-                    <div className="category-products-card" id="main-products-list">
+                { products.length > 0 && (
+                    <div className="category-products-wrap" id="main-products-list">
                         <InfiniteScroll
                             dataLength={products.length}
                             next={nextPage}
                             hasMore={hasMore}
+                            style={{ overflow: 'visible' }}
                             loader={<CategoryLoader />}
                             endMessage={
-                                <p style={{ textAlign: 'center' }}>
-                                    <b>הגעת לסוף</b>
-                                </p>
+                                <p className="store-end-message">הצגנו את כל המוצרים בקטגוריה זו</p>
                             }
                         >
-                            <div className="main-products-list">
-                                { products && products.map((product) => (
+                            <div className="store-products-grid">
+                                { products.map((product) => (
                                     <ProductShowcase
                                         key={product._id}
                                         product={product}
@@ -270,9 +339,9 @@ const Category = ({ cartItems, setCartItems }) => {
                             </div>
                         </InfiniteScroll>
                     </div>
-                </div>
+                ) }
             </section>
-        </>
+        </main>
     );
 };
 

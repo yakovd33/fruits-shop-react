@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { FaAngleLeft, FaAngleRight } from 'react-icons/fa';
 import axios from 'axios';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -19,6 +20,7 @@ const CartPage = ({ cartItems, setCartItems }) => {
     const [ appliedCoupon, setAppliedCoupon ] = useState(null);
     const [ cartSum, setCartSum ] = useState(0);
     const [ suggestedProducts, setSuggestedProducts ] = useState([]);
+    const suggestionsSwiperRef = useRef(null);
 
     const formatMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
     const persistDiscount = (value) => {
@@ -222,14 +224,14 @@ const CartPage = ({ cartItems, setCartItems }) => {
     const hasCouponDiscount = appliedCoupon?.code && Math.abs(Number(couponDiscount)) >= 0.01;
     const hasSuggestions = suggestedProducts.length > 0;
     const hasMultipleSuggestions = suggestedProducts.length > 1;
-    const baseSlidesPerView = Math.min(1.05, Math.max(suggestedProducts.length, 1));
+    const baseSlidesPerView = Math.min(1.15, Math.max(suggestedProducts.length, 1));
     const swiperBreakpoints = useMemo(() => ({
         1200: {
-            slidesPerView: Math.min(2.2, Math.max(suggestedProducts.length, 1)),
-            spaceBetween: 12,
+            slidesPerView: Math.min(2, Math.max(suggestedProducts.length, 1)),
+            spaceBetween: 10,
         },
         768: {
-            slidesPerView: Math.min(1.4, Math.max(suggestedProducts.length, 1)),
+            slidesPerView: Math.min(2, Math.max(suggestedProducts.length, 1)),
             spaceBetween: 10,
         },
     }), [ suggestedProducts.length ]);
@@ -306,11 +308,32 @@ const CartPage = ({ cartItems, setCartItems }) => {
                         <div className="cart-page-suggestions-slider">
                             <div className="cart-page-suggestions-head">
                                 <h3>אולי תוסיפו גם</h3>
+                                { hasMultipleSuggestions && (
+                                    <div className="cart-suggestions-arrows" aria-label="ניווט מוצרים מומלצים">
+                                        <button
+                                            type="button"
+                                            className="native-strip-arrow"
+                                            onClick={() => suggestionsSwiperRef.current?.slidePrev()}
+                                            aria-label="הקודם"
+                                        >
+                                            <FaAngleRight />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="native-strip-arrow"
+                                            onClick={() => suggestionsSwiperRef.current?.slideNext()}
+                                            aria-label="הבא"
+                                        >
+                                            <FaAngleLeft />
+                                        </button>
+                                    </div>
+                                ) }
                             </div>
                             { hasSuggestions ? (
                                 <div className="cart-suggestions-inline" aria-label="מוצרים מומלצים להוספה לעגלה">
                                     <Swiper
-                                        modules={[ Navigation, Autoplay ]}
+                                        modules={[ Autoplay ]}
+                                        onSwiper={(swiper) => { suggestionsSwiperRef.current = swiper; }}
                                         slidesPerView={ baseSlidesPerView }
                                         spaceBetween={ 10 }
                                         loop={ shouldLoop }
@@ -319,7 +342,7 @@ const CartPage = ({ cartItems, setCartItems }) => {
                                             disableOnInteraction: false,
                                             pauseOnMouseEnter: true,
                                         } : false }
-                                        navigation={ hasMultipleSuggestions ? { enabled: true } : { enabled: false } }
+                                        navigation={ false }
                                         allowTouchMove
                                         grabCursor
                                         dir="rtl"

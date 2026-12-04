@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import ProductColorPicker from './ProductColorPicker';
 
 const NewProduct = ({ tab }) => {
     const [ categories, setCategoreis ] = useState([
@@ -61,6 +62,7 @@ const NewProduct = ({ tab }) => {
     const [ isHomepage, setIsHomepage ] = useState(false);
     const [ subCategories, setSubCategories ] = useState([]);
     const [ subCategory, setSubCategory ] = useState(null);
+    const [ accentColor, setAccentColor ] = useState('');
 
     useEffect(() => {
         // Get subcategories
@@ -89,6 +91,7 @@ const NewProduct = ({ tab }) => {
         fd.append('isRecommended', isRecommended);
         fd.append('isHomepage', isHomepage);
         fd.append('subCategory', subCategory);
+        fd.append('accentColor', accentColor);
         fd.append('file', image);
 
         axios.post(`${process.env.NEXT_PUBLIC_API_URL}/products/`, fd, {
@@ -177,6 +180,14 @@ const NewProduct = ({ tab }) => {
 
             <div className="input-group">
                 <input type="text" placeholder="תיאור" value={ description } onChange={ (e) => setDescription(e.target.value) } className="input-box" />
+            </div>
+
+            <div className="input-group">
+                <ProductColorPicker
+                    value={ accentColor }
+                    onChange={ setAccentColor }
+                    productName={ name }
+                />
             </div>
 
             <div className="input-group">
