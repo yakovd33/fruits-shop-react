@@ -131,7 +131,12 @@ router.post("/", async function (req, res, next) {
 
 		if (cartSubtotal < 250) {
 			req.body.gift = null;
+		}
 
+		const hasQualifyingQuantity = Array.isArray(cart) && cart.some((item) => (Number(item.amount) || 0) >= 3);
+		const isFreeShipping = cartSubtotal >= 75 || hasQualifyingQuantity;
+
+		if (!isFreeShipping) {
 			// Get shipping price
 			let city = await citiesModel.findOne({ _id: req.body.city });
 			let shipping_price = city?.price ? Number(city.price) : 0;

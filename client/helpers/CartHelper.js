@@ -1,5 +1,31 @@
 import axios from 'axios';
 
+export const FREE_SHIPPING_MIN_TOTAL = 75;
+export const FREE_SHIPPING_MIN_ITEM_QTY = 3;
+
+export const getFreeShippingStatus = (cartItems = [], cartTotal = 0) => {
+    const numericTotal = Number(cartTotal) || 0;
+    const items = Array.isArray(cartItems) ? cartItems : [];
+    const qualifyingItem = items.find((item) => (Number(item?.amount) || 0) >= FREE_SHIPPING_MIN_ITEM_QTY) || null;
+    const qualifiedByTotal = numericTotal >= FREE_SHIPPING_MIN_TOTAL;
+    const qualifiedByQuantity = Boolean(qualifyingItem);
+    const isFreeShipping = qualifiedByTotal || qualifiedByQuantity;
+    const remainingForFreeShipping = isFreeShipping
+        ? 0
+        : Math.max(Math.round((FREE_SHIPPING_MIN_TOTAL - numericTotal) * 100) / 100, 0);
+
+    return {
+        isFreeShipping,
+        qualifiedByTotal,
+        qualifiedByQuantity,
+        qualifyingItem,
+        remainingForFreeShipping,
+        progressPercent: isFreeShipping
+            ? 100
+            : Math.min(Math.max((numericTotal / FREE_SHIPPING_MIN_TOTAL) * 100, 0), 100),
+    };
+};
+
 export const getCartDiscount = (cartItems, setDiscount) => {
     setDiscount(0);
 

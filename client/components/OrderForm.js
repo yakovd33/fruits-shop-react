@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
-import CartHelper from '../helpers/CartHelper';
+import { getFreeShippingStatus } from '../helpers/CartHelper';
 import OrderGiftItem from './OrderGiftItem';
 import Select from 'react-select';
 import { SiVisa } from 'react-icons/si'
@@ -23,6 +23,7 @@ const OrderForm = ({ setOrderFormTog }) => {
     const [ termsAgreed, setTermsAgreed ] = useState(false);
 
     const [ cartAmount, setCartAmount ] = useState(0);
+    const [ isFreeShipping, setIsFreeShipping ] = useState(false);
     const [ gifts, setGifts ] = useState([]);
     const [ chosenGift, setChosenGift ] = useState(null);
     const [ cities, setCities ] = useState([]);
@@ -41,8 +42,15 @@ const OrderForm = ({ setOrderFormTog }) => {
     }, [ paymentUrl ]);
 
     useEffect(() => {
-        // setCartAmount(CartHelper.getAmountFromLocalStorage(localStorage.getItem('cart')));
-        setCartAmount(localStorage.getItem('cart-price'));
+        const storedPrice = Number(localStorage.getItem('cart-price')) || 0;
+        let storedCart = [];
+        try {
+            storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+        } catch (error) {
+            storedCart = [];
+        }
+        setCartAmount(storedPrice);
+        setIsFreeShipping(getFreeShippingStatus(storedCart, storedPrice).isFreeShipping);
     }, []);
 
     useEffect(() => {
@@ -159,7 +167,11 @@ const OrderForm = ({ setOrderFormTog }) => {
                 </div>
 
                 <div id="shipping-msg">
-                    { city && cartAmount < 250 && <p>עלות משלוח עבור { cityObject.name } היא { cityObject.price }₪</p> } 
+                    { isFreeShipping ? (
+                        <p><strong>משלוח חינם!</strong> (בקנייה מ-75₪ או 3 יח׳ מאותו מוצר)</p>
+                    ) : (
+                        city && <p>עלות משלוח עבור { cityObject.name } היא { cityObject.price }₪</p>
+                    ) }
                 </div>
 
                 <div className="input-group">

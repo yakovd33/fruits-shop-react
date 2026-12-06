@@ -7,6 +7,7 @@ import { FaApplePay } from 'react-icons/fa';
 import OrderGiftItem from '../components/OrderGiftItem';
 import BitIcon from '../components/Cart/BitIcon';
 import Image from 'next/image';
+import { getFreeShippingStatus } from '../helpers/CartHelper';
 
 const OrderPage = ({ cartItems = [] }) => {
     const [ fullname, setFullname ] = useState('');
@@ -235,11 +236,23 @@ const OrderPage = ({ cartItems = [] }) => {
 
     const selectedCityOption = cityOptions.find((option) => option.value === city) || null;
 
-    const shippingMessage = city && cartAmount < 250 && cityObject
-        ? `עלות משלוח עבור ${cityObject.name} היא ${cityObject.price}₪`
-        : 'משלוח חינם בקנייה מעל 250₪.';
+    const { isFreeShipping } = useMemo(() => {
+        let itemsForShipping = cartItems;
+        if ((!Array.isArray(itemsForShipping) || !itemsForShipping.length) && typeof window !== 'undefined') {
+            try {
+                itemsForShipping = JSON.parse(window.localStorage.getItem('cart')) || [];
+            } catch (error) {
+                itemsForShipping = [];
+            }
+        }
+        return getFreeShippingStatus(itemsForShipping, cartAmount);
+    }, [ cartItems, cartAmount ]);
 
-    const shippingCost = cartAmount >= 250 ? 0 : cityObject ? Number(cityObject.price) || 0 : null;
+    const shippingMessage = city && !isFreeShipping && cityObject
+        ? `עלות משלוח עבור ${cityObject.name} היא ${cityObject.price}₪`
+        : 'משלוח חינם בקנייה מ-75₪ או ברכישת 3 יח׳ מאותו מוצר.';
+
+    const shippingCost = isFreeShipping ? 0 : cityObject ? Number(cityObject.price) || 0 : null;
     const payableTotal = Math.max((cartAmount || 0) - couponDiscount + (shippingCost || 0), 0);
 
     return (
@@ -405,7 +418,9 @@ const OrderPage = ({ cartItems = [] }) => {
                                 ) }
                                 <li>
                                     <span>משלוח</span>
-                                    <strong>{ cartAmount >= 250 ? 'חינם' : cityObject ? `${cityObject.price}₪` : 'יחושב לאחר בחירת עיר' }</strong>
+                                    <strong className={ isFreeShipping ? 'free-shipping-value' : '' }>
+                                        { isFreeShipping ? 'חינם!' : cityObject ? `${cityObject.price}₪` : 'יחושב לאחר בחירת עיר' }
+                                    </strong>
                                 </li>
                             </ul>
                             <div className="order-summary-total">
@@ -471,7 +486,7 @@ const OrderPage = ({ cartItems = [] }) => {
                         <section className="order-card order-info-card">
                             <span className="order-card-eyebrow">מידע שימושי</span>
                             <ul>
-                                <li>משלוח חינם בקנייה מעל 250₪</li>
+                                <li>משלוח חינם בקנייה מ-75₪ או ברכישת 3 יח׳ מאותו מוצר</li>
                                 <li>המשלוחים יוצאים בלילות כדי שהירקות יגיעו אליכם כשהם בשיא הרעננות. תקבלו הודעה לתיאום לפני ההגעה</li>
                                 <li>אספקה עד 2 ימי עסקים לפי מסלולי החלוקה.</li>
                                 <li>שירות לקוחות זמין בווטסאפ לכל שאלה.</li>

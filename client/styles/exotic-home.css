@@ -1692,6 +1692,208 @@ body {
 }
 
 /* =========================================================
+   6b. Free Shipping Banner & Celebration
+   ========================================================= */
+.cart-free-shipping-banner {
+	position: relative;
+	overflow: hidden;
+	padding: 11px 16px;
+	background: #f4f9f4;
+	border-bottom: 1px solid #e1ece1;
+	direction: rtl;
+	transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.cart-free-shipping-banner.is-unlocked {
+	background: linear-gradient(135deg, #e7f8ea 0%, #d4f3da 100%);
+	border-bottom-color: #9ad8a6;
+}
+
+.cart-free-shipping-banner.is-celebrating {
+	animation: freeShippingBannerPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-free-shipping-banner.is-celebrating::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+	transform: translateX(100%);
+	animation: freeShippingShimmer 1.15s ease-out 0.15s 2;
+	pointer-events: none;
+}
+
+.cart-free-shipping-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	position: relative;
+	z-index: 1;
+}
+
+.cart-free-shipping-icon {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: #e2efe3;
+	color: #1b6e28;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.92rem;
+	flex-shrink: 0;
+	transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.cart-free-shipping-banner.is-unlocked .cart-free-shipping-icon {
+	background: #1b6e28;
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(27, 110, 40, 0.28);
+}
+
+.cart-free-shipping-banner.is-celebrating .cart-free-shipping-icon {
+	animation: freeShippingTruckBounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cart-free-shipping-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.cart-free-shipping-copy strong {
+	font-size: 0.86rem;
+	color: #14361a;
+	font-weight: 800;
+	line-height: 1.25;
+}
+
+.cart-free-shipping-copy span {
+	font-size: 0.75rem;
+	color: #46614a;
+	line-height: 1.25;
+}
+
+.cart-free-shipping-badge {
+	background: #1b6e28;
+	color: #ffffff;
+	font-size: 0.74rem;
+	font-weight: 800;
+	padding: 4px 10px;
+	border-radius: 999px;
+	flex-shrink: 0;
+	box-shadow: 0 3px 10px rgba(27, 110, 40, 0.24);
+}
+
+.cart-free-shipping-progress {
+	margin-top: 8px;
+	height: 6px;
+	border-radius: 999px;
+	background: #dde9de;
+	overflow: hidden;
+	position: relative;
+	z-index: 1;
+}
+
+.cart-free-shipping-progress > span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, #279438, #1b6e28);
+	transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-summary-shipping-free {
+	color: #166524 !important;
+	font-weight: 800 !important;
+}
+
+.cart-summary-shipping-free .value,
+.free-shipping-value {
+	color: #1b6e28 !important;
+	font-weight: 800 !important;
+}
+
+#cart.floating-cart-card.active.free-shipping-celebrate {
+	animation: floatingCartCelebrateOpen 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+	border-color: #1b6e28 !important;
+	box-shadow: 0 24px 56px rgba(27, 110, 40, 0.28), 0 0 0 3px rgba(39, 148, 56, 0.2) !important;
+}
+
+.cart-free-shipping-sparkles {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 0;
+}
+
+.cart-free-shipping-sparkles span {
+	position: absolute;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	opacity: 0;
+	animation: freeShippingSparkle 1.3s ease-out forwards;
+}
+
+.cart-free-shipping-sparkles span:nth-child(1) { left: 12%; top: 55%; background: #1b6e28; animation-delay: 0.05s; }
+.cart-free-shipping-sparkles span:nth-child(2) { left: 26%; top: 40%; background: #f59e0b; animation-delay: 0.14s; }
+.cart-free-shipping-sparkles span:nth-child(3) { left: 45%; top: 60%; background: #10b981; animation-delay: 0.2s; }
+.cart-free-shipping-sparkles span:nth-child(4) { left: 64%; top: 38%; background: #f59e0b; animation-delay: 0.1s; }
+.cart-free-shipping-sparkles span:nth-child(5) { left: 78%; top: 55%; background: #1b6e28; animation-delay: 0.18s; }
+.cart-free-shipping-sparkles span:nth-child(6) { left: 90%; top: 45%; background: #10b981; animation-delay: 0.25s; }
+
+@keyframes floatingCartCelebrateOpen {
+	0% {
+		opacity: 0;
+		transform: translateY(24px) scale(0.92);
+	}
+	55% {
+		opacity: 1;
+		transform: translateY(-4px) scale(1.02);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes freeShippingBannerPop {
+	0% { transform: scale(0.96); }
+	50% { transform: scale(1.02); }
+	100% { transform: scale(1); }
+}
+
+@keyframes freeShippingTruckBounce {
+	0% { transform: scale(0.75) rotate(-8deg); }
+	50% { transform: scale(1.18) rotate(6deg); }
+	100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes freeShippingShimmer {
+	0% { transform: translateX(100%); }
+	100% { transform: translateX(-100%); }
+}
+
+@keyframes freeShippingSparkle {
+	0% {
+		opacity: 0;
+		transform: translateY(8px) scale(0.4);
+	}
+	30% {
+		opacity: 0.95;
+		transform: translateY(-10px) scale(1.15);
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-24px) scale(0.5);
+	}
+}
+
+/* =========================================================
    7. Mobile Layout & Responsive Polish (<= 1024px & <= 768px)
    ========================================================= */
 @media (max-width: 1024px) {

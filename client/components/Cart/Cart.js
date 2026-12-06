@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import CartItem from "./CartItem";
 import { AiOutlineShoppingCart } from 'react-icons/ai';
-import { FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import { FaChevronDown, FaChevronUp, FaTruck } from 'react-icons/fa';
 import OrderForm from '../OrderForm';
 import axios from 'axios';
 import CartSuggestions from './CartSuggestions';
 import { useRouter } from 'next/router';
+import { getFreeShippingStatus } from '../../helpers/CartHelper';
 
 const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 'panel' }) => {
     const router = useRouter();
@@ -22,8 +23,11 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
     const [ couponLoading, setCouponLoading ] = useState(false);
     const [ appliedCoupon, setAppliedCoupon ] = useState(null);
     const [ isBadgeBumping, setIsBadgeBumping ] = useState(false);
+    const [ justUnlockedFreeShipping, setJustUnlockedFreeShipping ] = useState(false);
     const openScrollYRef = useRef(0);
     const prevItemCountRef = useRef(cartItems.length);
+    const hasHydratedShippingRef = useRef(false);
+    const prevFreeShippingRef = useRef(false);
 
     const formatMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -230,8 +234,58 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
     const hasProductDiscount = Math.abs(saleSubtotal - subtotalAfterDiscounts) >= 0.01;
     const hasCouponDiscount = appliedCoupon?.code && Math.abs(Number(couponDiscount)) >= 0.01;
     const cartCount = cartItems.length;
+    const freeShippingStatus = getFreeShippingStatus(cartItems, subtotalAfterDiscounts);
+    const {
+        isFreeShipping,
+        qualifiedByQuantity,
+        qualifyingItem,
+        remainingForFreeShipping,
+        progressPercent,
+    } = freeShippingStatus;
 
     const isPageVariant = variant === 'page';
+
+    // Auto-open floating cart with celebration animation when free shipping is unlocked
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
+        if (!hasHydratedShippingRef.current) {
+            let storedCartItems = [];
+            try {
+                storedCartItems = JSON.parse(window.localStorage.getItem('cart')) || [];
+            } catch (error) {
+                storedCartItems = [];
+            }
+
+            // Wait for initial cart hydration and subtotal calculation before arming trigger
+            if (storedCartItems.length > 0 && (cartItems.length === 0 || subtotalAfterDiscounts === 0)) {
+                return;
+            }
+
+            hasHydratedShippingRef.current = true;
+            prevFreeShippingRef.current = isFreeShipping;
+            return;
+        }
+
+        if (!prevFreeShippingRef.current && isFreeShipping) {
+            setJustUnlockedFreeShipping(true);
+
+            if (!isPageVariant && !orderFormTog && typeof setCartTog === 'function') {
+                setCartTog(true);
+            }
+
+            const timer = setTimeout(() => {
+                setJustUnlockedFreeShipping(false);
+            }, 4200);
+
+            prevFreeShippingRef.current = isFreeShipping;
+            return () => clearTimeout(timer);
+        }
+
+        prevFreeShippingRef.current = isFreeShipping;
+    }, [ isFreeShipping, cartItems.length, subtotalAfterDiscounts, isPageVariant, orderFormTog, setCartTog ]);
 
     // Pulse the floating dock badge subtly when items are added
     useEffect(() => {
@@ -309,6 +363,52 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
                 </div>
             </header>
 
+            <div className={ `cart-free-shipping-banner ${ isFreeShipping ? 'is-unlocked' : '' } ${ justUnlockedFreeShipping ? 'is-celebrating' : '' }` }>
+                <div className="cart-free-shipping-row">
+                    <span className="cart-free-shipping-icon" aria-hidden="true">
+                        <FaTruck />
+                    </span>
+                    <div className="cart-free-shipping-copy">
+                        { isFreeShipping ? (
+                            <>
+                                <strong>משלוח חינם הופעל!</strong>
+                                <span>
+                                    { qualifiedByQuantity && qualifyingItem?.name
+                                        ? `בזכות 3+ יח׳ מ-${ qualifyingItem.name }`
+                                        : 'הגעתם לקנייה מעל 75₪ — המשלוח עלינו!' }
+                                </span>
+                            </>
+                        ) : cartItems.length > 0 ? (
+                            <>
+                                <strong>עוד { formatMoney(remainingForFreeShipping) }₪ למשלוח חינם</strong>
+                                <span>או הוסיפו 3 יח׳ מאותו מוצר למשלוח חינם</span>
+                            </>
+                        ) : (
+                            <>
+                                <strong>משלוח חינם!</strong>
+                                <span>בקנייה מ-75₪ או ברכישת 3 יח׳ מאותו מוצר</span>
+                            </>
+                        ) }
+                    </div>
+                    { isFreeShipping && <span className="cart-free-shipping-badge">חינם</span> }
+                </div>
+                { !isFreeShipping && (
+                    <div className="cart-free-shipping-progress" aria-hidden="true">
+                        <span style={ { width: `${ progressPercent }%` } }></span>
+                    </div>
+                ) }
+                { justUnlockedFreeShipping && (
+                    <div className="cart-free-shipping-sparkles" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                ) }
+            </div>
+
             <div className="cart-items-list">
                 { cartItems.length ? (
                     cartItems.map((item) => (
@@ -385,6 +485,12 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
                             <span className="value">-{ formatMoney(couponDiscount) }₪</span>
                         </div>
                     ) }
+                    { isFreeShipping && (
+                        <div className="cart-summary-row cart-summary-shipping-free">
+                            <span>משלוח</span>
+                            <span className="value">חינם!</span>
+                        </div>
+                    ) }
                     <div className="cart-summary-row cart-summary-total">
                         <span>סיכום הזמנה</span>
                         <span className="value">{ formatMoney(cartSum) }₪</span>
@@ -440,7 +546,9 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
                         <span className="floating-cart-pill-count">{ cartCount }</span>
                     </span>
                     <span className="floating-cart-pill-meta">
-                        <span className="floating-cart-pill-label">הסל שלי</span>
+                        <span className="floating-cart-pill-label">
+                            { isFreeShipping ? 'משלוח חינם ✓' : 'הסל שלי' }
+                        </span>
                         <strong>{ formatMoney(cartSum) }₪</strong>
                     </span>
                     <span className="floating-cart-pill-chevron" aria-hidden="true">
@@ -452,7 +560,7 @@ const Cart = ({ cartTog = false, setCartTog, cartItems, setCartItems, variant = 
             {/* Compact Floating Card (Bottom-Left) */}
             <aside
                 id="cart"
-                className={ `floating-cart-card ${ (cartTog && !orderFormTog) ? 'active' : '' }` }
+                className={ `floating-cart-card ${ (cartTog && !orderFormTog) ? 'active' : '' } ${ justUnlockedFreeShipping ? 'free-shipping-celebrate' : '' }` }
                 aria-hidden={ !(cartTog && !orderFormTog) }
             >
                 { cartInner }
