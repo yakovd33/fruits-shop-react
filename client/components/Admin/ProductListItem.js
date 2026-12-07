@@ -6,7 +6,7 @@ const ProductListItem = ({ id, product, deleted, selected, onSelect, onChange, b
     const [ showEdit, setShowEdit ] = useState(false);
 
     return (
-        <div className="product-list-item">
+        <div className={ `product-list-item${deleted ? ' product-list-item--deleted' : ''}` }>
             { showEdit && <EditProduct id={ id } product={ product } setShowEdit={ setShowEdit }/> }
             { !deleted && <input type="checkbox" checked={ selected } disabled={ busy }
                 onChange={ () => onSelect(id) } aria-label={ `בחירת ${product.name}` }/> }

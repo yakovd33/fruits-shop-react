@@ -3731,17 +3731,16 @@ body {
 /* =========================================================
    11. Accessibility Widget (enable.co.il) — Clean Non-Blocking Spot
    ========================================================= */
-#enable-toolbar-trigger,
-.enable-trigger,
-#enable_button,
-[id^="enable-toolbar-trigger"] {
-	top: 50% !important;
-	bottom: auto !important;
+#enable-toolbar #enable-toolbar-trigger {
 	left: 8px !important;
 	right: auto !important;
-	transform: translateY(-50%) scale(0.84) !important;
-	transform-origin: left center !important;
-	z-index: 99980 !important;
+}
+
+body:not(.show-enable-toolbar) #enable-toolbar #enable-toolbar-trigger {
+	/* The closed toolbar is translated below the viewport. */
+	top: -50vh !important;
+	top: -50dvh !important;
+	transform: translateY(-50%) !important;
 }
 
 /* =========================================================

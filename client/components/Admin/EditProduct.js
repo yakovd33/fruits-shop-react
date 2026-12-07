@@ -113,6 +113,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
         <div id="edit-product">
             <div id="edit-product-bg" onClick={ () => setShowEdit(false) }></div>
             <form id="edit-product-form">
+                <button type="button" className="edit-product-close" onClick={ () => setShowEdit(false) } aria-label="סגירת עריכת מוצר">×</button>
                 <div className="input-group">
                     <input type="text" placeholder="שם המוצר" value={ name } onChange={ (e) => setName(e.target.value) } className="input-box" />
                 </div>
