@@ -9,6 +9,7 @@ import Cities from '../components/Admin/Cities';
 import MainSlider from '../components/Admin/MainSlider';
 import CategoriesList from '../components/Admin/CategoriesList';
 import Coupons from '../components/Admin/Coupons';
+import TopMenu from '../components/Admin/TopMenu';
 
 const Admin = () => {
     const [ tab, setTab ] = useState('products');
@@ -22,7 +23,8 @@ const Admin = () => {
         { id: 'coupons', label: 'קופונים' },
         { id: 'gifts', label: 'מתנות' },
         { id: 'cities', label: 'ערים' },
-        { id: 'slider', label: 'סליידר ראשי' }
+        { id: 'slider', label: 'סליידר ראשי' },
+        { id: 'top-menu', label: 'תפריט עליון' }
     ];
 
     return ( <>
@@ -70,6 +72,7 @@ const Admin = () => {
                         { tab === 'gifts' && <Gifts tab={ tab }/> }
                         { tab === 'cities' && <Cities tab={ tab }/> }
                         { tab === 'slider' && <MainSlider tab={ tab }/> }
+                        { tab === 'top-menu' && <TopMenu /> }
                     </div>
                 </div>
             </section>

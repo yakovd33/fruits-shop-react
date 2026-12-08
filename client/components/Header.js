@@ -9,6 +9,7 @@ import { useRouter } from 'next/router'
 import MobileNav from './MobileNav';
 import MobileBottomNav from './MobileBottomNav';
 import axios from 'axios';
+import { EXOTIC_CATEGORIES } from '../helpers/exoticCategories';
 
 const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
     const [ mobileNavTog, setMobileNavTog ] = useState(false);
@@ -22,11 +23,18 @@ const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
     }
 
     const [ subCategories, setSubCategories ] = useState([]);
+    const [ topMenu, setTopMenu ] = useState(EXOTIC_CATEGORIES);
 
     useEffect(() => {
         // Get subcategories
         axios.get(`${process.env.NEXT_PUBLIC_API_URL}/subcategories`).then((res) => {
             setSubCategories(res.data)
+        }).catch((e) => {
+            console.log(e);
+        });
+
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/top-menu`).then(({ data }) => {
+            if (Array.isArray(data)) setTopMenu(data);
         }).catch((e) => {
             console.log(e);
         });
@@ -81,12 +89,9 @@ const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
                             <div className={`header-link dropdown-link ${router.pathname.startsWith('/category') ? 'active' : ''}`} onClick={ () => setCatsTog(!catsTog) }>
                                 <span>הקולקציה <FaAngleDown className={catsTog ? 'is-open' : ''} /></span>
                                 { catsTog && <div className="dropdown">
-                                    <div onClick={() => goToLink("/category/25")}>המיוחדים</div>
-                                    <div onClick={() => goToLink("/category/2")}>פירות אקזוטיים</div>
-                                    <div onClick={() => goToLink("/category/1")}>ירקות מיוחדים</div>
-                                    <div onClick={() => goToLink("/category/28")}>מארזים</div>
-                                    <div onClick={() => goToLink("/category/4")}>עלים ופטריות</div>
-                                    <div onClick={() => goToLink("/category/7")}>מבצעים</div>
+                                    { topMenu.map((item) => (
+                                        <div key={item.id} onClick={() => goToLink(item.href)}>{item.title}</div>
+                                    )) }
                                 </div> }
                             </div>
 
@@ -129,7 +134,7 @@ const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
                 setMobileNavTog={setMobileNavTog}
             />
 
-            <HeaderBottom subCategories={subCategories}/>
+            <HeaderBottom subCategories={subCategories} topMenu={topMenu}/>
 
             <div className="floating-contact-dock" aria-label="יצירת קשר מהירה">
                 <a

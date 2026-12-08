@@ -8,7 +8,8 @@ router.get('/', async (req, res, next) => {
         let categories = await categoriesModel.find();
         res.status(200).json(categories);
     } catch (e) {
-        console.log(e);
+        console.error(e);
+        res.status(500).send('שגיאה בטעינת קטגוריות');
     }
 });
 

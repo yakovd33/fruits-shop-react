@@ -1,52 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import ProductColorPicker from './ProductColorPicker';
+import useAdminCategories from '../../hooks/useAdminCategories';
 
 const EditProduct = ({ id, product, setShowEdit }) => {
-    const [ categories, setCategoreis ] = useState([
-        {
-            id: 1,
-            name: 'ירקות'
-        },
-        {
-            id: 2,
-            name: 'פירות'
-        },
-        {
-            id: 3,
-            name: 'מעדנייה'
-        },
-        {
-            id: 4,
-            name: 'ירק ופטריות'
-        },
-        {
-            id: 5,
-            name: 'מזווה'
-        },
-        {
-            id: 6,
-            name: 'יבשים'
-        },
-        {
-            id: 7,
-            name: 'מבצעים'
-        },
-        {
-            id: 25,
-            name: 'המיוחדים'
-        },
-        {
-            id: 28,
-            name: 'מארזים'
-        }
-    ]);
+    const { categories, loading: categoriesLoading, error: categoriesError, retry: retryCategories } = useAdminCategories();
 
     const [ feedback, setFeedback ] = useState('');
     const [ name, setName ] = useState(product.name);
     const [ min, setMin ] = useState(product.minAmount);
     const [ stock, setStock ] = useState(product.availability);
-    const [ cat, setCat ] = useState(product.category);
+    const [ cat, setCat ] = useState(product.category ?? '');
     const [ unit, setUnit ] = useState(product.unitType);
     const [ price, setPrice ] = useState(product.price);
     const [ salePrice, setSalePrice ] = useState(product.salePrice);
@@ -58,7 +22,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
     const [ isRecommended, setIsRecommended ] = useState(product.isRecommended);
     const [ isHomepage, setIsHomepage ] = useState(product.isHomepage);
     const [ subCategories, setSubCategories ] = useState([]);
-    const [ subCategory, setSubCategory ] = useState(product.subCategory);
+    const [ subCategory, setSubCategory ] = useState(product.subCategory || '');
     const [ accentColor, setAccentColor ] = useState(product.accentColor || '');
 
     useEffect(() => {
@@ -72,6 +36,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (categoriesLoading || categoriesError) return;
 
         axios.post(`${process.env.NEXT_PUBLIC_API_URL}/products/update/${id}`, {
             name,
@@ -112,7 +77,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
     return ( 
         <div id="edit-product">
             <div id="edit-product-bg" onClick={ () => setShowEdit(false) }></div>
-            <form id="edit-product-form">
+            <form id="edit-product-form" onSubmit={ handleSubmit }>
                 <button type="button" className="edit-product-close" onClick={ () => setShowEdit(false) } aria-label="סגירת עריכת מוצר">×</button>
                 <div className="input-group">
                     <input type="text" placeholder="שם המוצר" value={ name } onChange={ (e) => setName(e.target.value) } className="input-box" />
@@ -132,20 +97,28 @@ const EditProduct = ({ id, product, setShowEdit }) => {
 
                 <div className="input-group">
                     <label htmlFor="">קטגוריה</label>
-                    <select value={ cat } onChange={ (e) => setCat(e.target.value) }>
-                        { categories.map((cat) => (
-                            <option value={ cat.id }>{ cat.name }</option>
+                    <select value={ cat } disabled={ categoriesLoading || categoriesError } onChange={ (e) => {
+                        setCat(e.target.value);
+                        setSubCategory('');
+                    } }>
+                        <option value="">{ categoriesLoading ? 'טוען קטגוריות...' : 'בחר קטגוריה' }</option>
+                        { !categoriesLoading && !categoriesError && cat !== '' && !categories.some((category) => String(category.id) === String(cat)) &&
+                            <option value={ cat }>קטגוריה לא קיימת ({ cat })</option>
+                        }
+                        { categories.map((category) => (
+                            <option key={ category.id } value={ category.id }>{ category.name }</option>
                         )) }
                     </select>
+                    { categoriesError && <p role="alert">לא ניתן לטעון קטגוריות. <button type="button" onClick={ retryCategories }>נסה שוב</button></p> }
                 </div>
 
                 <div className="input-group">
                     <label htmlFor="">תת קטגוריה</label>
                     <select value={ subCategory } onChange={ (e) => setSubCategory(e.target.value) }>
-                        <option>בחר תת קטגוריה</option>
+                        <option value="">בחר תת קטגוריה</option>
                         { subCategories.map((sub) => (
                             sub.category == cat ?
-                                <option value={ sub.name }>{ sub.name }</option>
+                                <option key={ sub._id || sub.name } value={ sub.name }>{ sub.name }</option>
                             : null
                         )) }
                     </select>
@@ -218,7 +191,7 @@ const EditProduct = ({ id, product, setShowEdit }) => {
 
                 { feedback && <p id="new-product-feedback">{ feedback }</p> }
 
-                <input type="submit" onClick={ (e) => handleSubmit(e) } value="שמירה" />
+                <input type="submit" disabled={ categoriesLoading || categoriesError } value="שמירה" />
             </form>
         </div>
      );

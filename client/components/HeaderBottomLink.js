@@ -7,19 +7,19 @@ const MENU_WIDE_WIDTH = 740;
 const MENU_MIN_WIDTH = 300;
 const MENU_GUTTER = 28;
 
-const HeaderBottomLink = ({ categoryId, href, title, menuImage, subCategories, fallbackSubCategories = [] }) => {
+const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCategories, fallbackSubCategories = [] }) => {
     const [ showSubcategories, setShowSubCategories ] = useState(false);
     const [ menuPosition, setMenuPosition ] = useState({ left: 16, width: MENU_BASE_WIDTH, arrowOffset: 40 });
-    const dbSubCategories = (subCategories || []).filter((sub) => (sub.category == categoryId));
+    const dbSubCategories = categoryId == null ? [] : (subCategories || []).filter((sub) => (sub.category == categoryId));
     const linkSubCategories = dbSubCategories.length > 0
         ? dbSubCategories
-        : (fallbackSubCategories || []).map((name) => ({ name, category: categoryId }));
+        : categoryId == null ? [] : (fallbackSubCategories || []).map((name) => ({ name, category: categoryId }));
     const hasMany = linkSubCategories.length > 6;
-    const resolvedMenuImage = menuImage || (categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
+    const resolvedMenuImage = menuImage || (categoryId != null && categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
     const isTransparentCutout = Boolean(menuImage);
 
     const handleOver = () => {
-        const linkElement = document.getElementById(`category-link-${categoryId}`);
+        const linkElement = document.getElementById(`category-link-${linkId}`);
         if (!linkElement || typeof window === 'undefined') {
             setShowSubCategories(true);
             return;
@@ -42,7 +42,7 @@ const HeaderBottomLink = ({ categoryId, href, title, menuImage, subCategories, f
     const handleLeave = (e) => {
         const nextTarget = e.relatedTarget;
         const isMenuHover = nextTarget && typeof nextTarget.closest === 'function' && nextTarget.closest('.subcategories-menu');
-        const isSameLink = nextTarget && nextTarget.id === `category-link-${categoryId}`;
+        const isSameLink = nextTarget && nextTarget.id === `category-link-${linkId}`;
 
         if (!isMenuHover && !isSameLink) {
             setShowSubCategories(false);
@@ -51,7 +51,7 @@ const HeaderBottomLink = ({ categoryId, href, title, menuImage, subCategories, f
     
   return (
     <>
-        <Link href={ href } className="header-bottom-link" id={`category-link-${categoryId}`} onMouseOver={handleOver} onMouseLeave={(e) => handleLeave(e)}>
+        <Link href={ href } className="header-bottom-link" id={`category-link-${linkId}`} onMouseOver={handleOver} onMouseLeave={(e) => handleLeave(e)}>
             { title }
         </Link>
 
