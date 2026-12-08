@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { TbTrash } from 'react-icons/tb';
-import ReactTooltip from 'react-tooltip';
 import axios from 'axios';
-import { BsInfoCircleFill } from 'react-icons/bs';
+import ProductInfoTooltip from './ProductInfoTooltip';
 import { addToCartAnimation, productHandleMinus, productHandlePlus } from '../helpers/CartHelper';
 import globalStore from '../stores/GlobalStore';
 import { getRelatedProducts } from '../helpers/relatedProducts';
@@ -231,11 +230,8 @@ const ProductShowcase = ({
             className={`product-showcase fruit-card ${isInCart ? 'is-in-cart' : ''}`}
             style={cardThemeStyle}
         >
-            <ReactTooltip effect="solid" />
             { description && (
-                <div className="product-description-badge" data-tip={description}>
-                    <BsInfoCircleFill />
-                </div>
+                <ProductInfoTooltip name={name} description={description} />
             ) }
             <span className={`sale-badge ${actualSalePrice && actualSalePrice != 0 ? 'vis' : ''}`}>במבצע</span>
 

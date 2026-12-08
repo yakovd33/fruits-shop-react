@@ -2786,14 +2786,78 @@ a {
 
 .product-description-badge {
 	position: absolute;
-	top: 15px;
-	right: 15px;
-	color: #121212;
+	top: 12px;
+	right: 12px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 1px solid rgba(22, 89, 57, 0.12);
+	background: #f2f8f2;
+	color: #236743;
 	z-index: 999;
-	height: 15px;
-	width: 15px;
-	box-shadow: 0 0 20px rgba(42, 42, 42, 0.366);
+	height: 34px;
+	width: 34px;
 	border-radius: 50%;
+	cursor: pointer;
+	transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-description-badge:hover,
+.product-description-badge:focus-visible {
+	background: #e1f1e4;
+	box-shadow: 0 0 0 3px rgba(35, 103, 67, 0.16);
+}
+
+.product-description-badge:focus-visible {
+	outline: 2px solid #236743;
+	outline-offset: 2px;
+}
+
+.product-description-badge svg {
+	width: 16px;
+	height: 16px;
+}
+
+.product-description-tooltip {
+	position: fixed;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(290px, calc(100vw - 32px));
+	padding: 14px 18px;
+	border: 1px solid #dce9df;
+	border-radius: 16px;
+	background: #fff;
+	box-shadow: 0 12px 30px rgba(16, 44, 29, 0.18);
+	color: #203a2b;
+	direction: rtl;
+	text-align: right;
+	font-size: 0.95rem;
+	line-height: 1.65;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	z-index: 10000;
+}
+
+.product-description-tooltip::after {
+	content: '';
+	position: absolute;
+	left: var(--tooltip-arrow-x);
+	width: 10px;
+	height: 10px;
+	background: #fff;
+	border-right: 1px solid #dce9df;
+	border-bottom: 1px solid #dce9df;
+	transform: translateX(-50%) rotate(45deg);
+}
+
+.product-description-tooltip.place-above::after {
+	bottom: -6px;
+}
+
+.product-description-tooltip.place-below::after {
+	top: -6px;
+	transform: translateX(-50%) rotate(225deg);
 }
 
 @keyframes addToCartAnimation {

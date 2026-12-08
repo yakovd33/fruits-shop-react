@@ -16,6 +16,7 @@ const HeaderBottom = ({ subCategories, topMenu = EXOTIC_CATEGORIES }) => {
 						menuImage={ link.menuImage }
 						subCategories={ subCategories }
 						fallbackSubCategories={ link.fallbackSubCategories }
+						subItems={ link.subItems }
 					/>
 				)) }
 			</div>

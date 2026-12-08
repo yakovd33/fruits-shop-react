@@ -35,6 +35,10 @@ const validateItems = (items) => {
         if (typeof item.menuImage !== 'string' || item.menuImage.length > 2048) return false;
         if (!Array.isArray(item.fallbackSubCategories) ||
             !item.fallbackSubCategories.every((name) => typeof name === 'string')) return false;
+        if (item.subItems !== undefined &&
+            (!Array.isArray(item.subItems) || item.subItems.length > 30 ||
+                !item.subItems.every((sub) => sub && typeof sub.title === 'string' &&
+                    sub.title.trim() && sub.title.length <= 100 && isValidCustomLink(sub.href)))) return false;
 
         ids.add(item.id);
         return true;
@@ -63,7 +67,10 @@ router.put('/', async (req, res) => {
         title: item.title.trim(),
         href: item.href,
         menuImage: item.menuImage,
-        fallbackSubCategories: item.fallbackSubCategories
+        fallbackSubCategories: item.fallbackSubCategories,
+        ...(item.subItems !== undefined ? {
+            subItems: item.subItems.map((sub) => ({ title: sub.title.trim(), href: sub.href }))
+        } : {})
     }));
 
     try {

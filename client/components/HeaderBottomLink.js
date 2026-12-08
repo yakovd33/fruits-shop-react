@@ -7,14 +7,18 @@ const MENU_WIDE_WIDTH = 740;
 const MENU_MIN_WIDTH = 300;
 const MENU_GUTTER = 28;
 
-const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCategories, fallbackSubCategories = [] }) => {
+const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCategories, fallbackSubCategories = [], subItems }) => {
     const [ showSubcategories, setShowSubCategories ] = useState(false);
     const [ menuPosition, setMenuPosition ] = useState({ left: 16, width: MENU_BASE_WIDTH, arrowOffset: 40 });
     const dbSubCategories = categoryId == null ? [] : (subCategories || []).filter((sub) => (sub.category == categoryId));
-    const linkSubCategories = dbSubCategories.length > 0
+    const automaticSubCategories = dbSubCategories.length > 0
         ? dbSubCategories
         : categoryId == null ? [] : (fallbackSubCategories || []).map((name) => ({ name, category: categoryId }));
-    const hasMany = linkSubCategories.length > 6;
+    const links = Array.isArray(subItems) ? subItems : automaticSubCategories.map((sub) => ({
+        title: sub.name,
+        href: `${href}/?subcategory=${encodeURIComponent(sub.name)}`
+    }));
+    const hasMany = links.length > 6;
     const resolvedMenuImage = menuImage || (categoryId != null && categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
     const isTransparentCutout = Boolean(menuImage);
 
@@ -55,9 +59,9 @@ const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCateg
             { title }
         </Link>
 
-        { linkSubCategories.length > 0 && 
+        { links.length > 0 &&
             <div
-                className={`subcategories-menu ${showSubcategories && categoryId ? 'show' : ''} ${resolvedMenuImage ? 'has-image' : ''} ${isTransparentCutout ? 'has-cutout-image' : ''}`.trim()}
+                className={`subcategories-menu ${showSubcategories ? 'show' : ''} ${resolvedMenuImage ? 'has-image' : ''} ${isTransparentCutout ? 'has-cutout-image' : ''}`.trim()}
                 style={{
                     left: menuPosition.left,
                     width: menuPosition.width,
@@ -71,19 +75,19 @@ const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCateg
                         <div className="subcategories-menu-tagline">קטגוריות משנה מומלצות</div>
                     </div>
                         <Link href={ href } className="subcategories-menu-category-link">
-                            לכל המוצרים
+                            {categoryId == null ? 'למעבר לקישור' : 'לכל המוצרים'}
                         </Link>
                 </div>
 
                 <div className="subcategories-menu-body">
-                    <div className={`subcategories-menu-links${linkSubCategories.length > 6 ? ' has-many' : ''}`}>
-                        { linkSubCategories.map((sub) => (
+                    <div className={`subcategories-menu-links${links.length > 6 ? ' has-many' : ''}`}>
+                        { links.map((sub, index) => (
                             <Link
-                                key={`${sub._id || sub.id || sub.name}-${categoryId}`}
-                                href={`${href}/?subcategory=${sub.name}`}
+                                key={`${sub.href}-${index}`}
+                                href={sub.href}
                                 className="submenu-link-item"
                             >
-                                <span className="submenu-link-label">{ sub.name }</span>
+                                <span className="submenu-link-label">{ sub.title }</span>
                                 <span className="submenu-link-arrow" aria-hidden="true">
                                     <AiOutlineArrowLeft />
                                 </span>

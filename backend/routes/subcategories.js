@@ -8,7 +8,8 @@ router.get('/', async (req, res, next) => {
         let subcategories = await subcategoriesModel.find();
         res.status(200).json(subcategories);
     } catch (e) {
-        console.log(e);
+        console.error(e);
+        res.status(500).send('שגיאה בטעינת תת־קטגוריות');
     }
 });
 

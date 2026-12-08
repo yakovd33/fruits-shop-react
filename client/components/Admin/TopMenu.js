@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { EXOTIC_CATEGORIES } from '../../helpers/exoticCategories';
 import useAdminCategories from '../../hooks/useAdminCategories';
+import TopMenuSubItems from './TopMenuSubItems';
 
 const prepareItem = (item) => ({
     ...item,
@@ -18,6 +19,10 @@ const TopMenu = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [subCategories, setSubCategories] = useState([]);
+    const [subCategoriesLoading, setSubCategoriesLoading] = useState(true);
+    const [subCategoriesError, setSubCategoriesError] = useState(false);
+    const [subCategoriesAttempt, setSubCategoriesAttempt] = useState(0);
 
     useEffect(() => {
         axios.get(`${process.env.NEXT_PUBLIC_API_URL}/top-menu`)
@@ -32,6 +37,25 @@ const TopMenu = () => {
             })
             .finally(() => setIsLoading(false));
     }, []);
+
+    useEffect(() => {
+        let active = true;
+        setSubCategoriesLoading(true);
+        setSubCategoriesError(false);
+        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/subcategories`)
+            .then(({ data }) => {
+                if (!Array.isArray(data)) throw new Error('Invalid subcategories response');
+                if (active) setSubCategories(data);
+            })
+            .catch((loadError) => {
+                console.error('Failed to load subcategories', loadError);
+                if (active) setSubCategoriesError(true);
+            })
+            .finally(() => {
+                if (active) setSubCategoriesLoading(false);
+            });
+        return () => { active = false; };
+    }, [subCategoriesAttempt]);
 
     const updateItem = (index, updates) => {
         setItems((current) => current.map((item, itemIndex) => (
@@ -109,7 +133,10 @@ const TopMenu = () => {
                     href: item.href.trim(),
                     title: item.title,
                     menuImage,
-                    fallbackSubCategories: item.fallbackSubCategories || []
+                    fallbackSubCategories: item.fallbackSubCategories || [],
+                    ...(Array.isArray(item.subItems) ? {
+                        subItems: item.subItems.map((sub) => ({ title: sub.title.trim(), href: sub.href.trim() }))
+                    } : {})
                 };
             }));
 
@@ -263,6 +290,16 @@ const TopMenu = () => {
                                     ) }
                                 </div>
                             </div>
+                            <TopMenuSubItems
+                                item={item}
+                                categories={categories}
+                                subCategories={subCategories}
+                                loading={subCategoriesLoading}
+                                error={subCategoriesError}
+                                retry={() => setSubCategoriesAttempt((attempt) => attempt + 1)}
+                                disabled={isSaving}
+                                onChange={(updates) => updateItem(index, updates)}
+                            />
                         </article>
                     )) }
                 </div>

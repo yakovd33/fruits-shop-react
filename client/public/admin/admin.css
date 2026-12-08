@@ -932,7 +932,9 @@ input[type="submit"] {
 }
 
 .top-menu-fields input,
-.top-menu-fields select {
+.top-menu-fields select,
+.top-menu-subitems input,
+.top-menu-subitems select {
     width: 100%;
     min-height: 42px;
     padding: 8px 10px;
@@ -941,6 +943,61 @@ input[type="submit"] {
     background: #fbfdfb;
     font: inherit;
     box-sizing: border-box;
+}
+
+.top-menu-subitems {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--admin-border);
+}
+
+.top-menu-subitems h4 {
+    margin: 0 0 10px;
+}
+
+.top-menu-subitems p {
+    margin: 10px 0;
+    color: var(--admin-muted);
+}
+
+.top-menu-subitems label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.top-menu-subitem-add,
+.top-menu-subitem {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.top-menu-subitem label {
+    flex: 1 1 180px;
+}
+
+.top-menu-subitem-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.top-menu-subitems button {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #edf5ef;
+    color: var(--admin-green-dark);
+    cursor: pointer;
+    font: inherit;
+}
+
+.top-menu-subitems button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .top-menu-save {
