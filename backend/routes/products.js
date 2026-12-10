@@ -163,14 +163,13 @@ router.post('/update/:id', async (req, res, next) => {
 	let id = req.params.id;
 
 	try {
-		productModel.findOneAndUpdate({ id: id }, {
+		await productModel.findOneAndUpdate({ id: id }, {
 			$set: req.body
-		}, { upsert: true, new: true }, (err, docs) => {
-			if (!err) res.send('שינוי בוצע בהצלחה.')
-		});
+		}, { upsert: true, new: true });
+		res.send('שינוי בוצע בהצלחה.');
 	} catch (e) {
-		console.log(e);
-		res.send('')
+		console.error(e);
+		res.status(500).send('שגיאה בעדכון המוצר');
 	}
 });
 
@@ -179,29 +178,25 @@ router.post('/update/:id', async (req, res, next) => {
 router.post('/update_thumb/:id', upload.single('file'), async (req, res, next) => {
 	let id = req.params.id;
 
-	try {
-		if (req.file) {
-			const fileContent = req.file.buffer;
-			const params = {
-				Bucket: 'pryerek-product-thumbs',
-				Key: `${id}.jpg`,
-				Body: fileContent,
-				ACL: 'public-read',
-				ContentType: 'image/png'
-			};
-			console.log('rrrrr');
-
-			s3.upload(params, (err, data) => {
-				console.log('asdasd');
-				console.log(data);
-				console.log(err);
-			});
-		}
-	} catch (e) {
-		console.log(e);
+	if (!req.file) {
+		return res.send('');
 	}
 
-	res.send('')
+	try {
+		// Overwrites the existing object; no-cache makes browsers revalidate instead of showing the old image
+		await s3.upload({
+			Bucket: 'pryerek-product-thumbs',
+			Key: `${id}.jpg`,
+			Body: req.file.buffer,
+			ACL: 'public-read',
+			ContentType: req.file.mimetype,
+			CacheControl: 'no-cache'
+		}).promise();
+		res.send('');
+	} catch (e) {
+		console.error(e);
+		res.status(500).send('שגיאה בהעלאת התמונה');
+	}
 });
 
 // Preserve product details in the admin's existing gifts and orders

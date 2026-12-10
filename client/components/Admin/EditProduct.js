@@ -64,6 +64,9 @@ const EditProduct = ({ id, product, setShowEdit }) => {
 
             axios.post(`${process.env.NEXT_PUBLIC_API_URL}/products/update_thumb/${id}`, file_fd).then((res) => {
                 console.log(res);
+            }).catch((e) => {
+                console.log(e);
+                setFeedback('שגיאה בהעלאת התמונה. יש לנסות שוב.');
             })
         })
     }
