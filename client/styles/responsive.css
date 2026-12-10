@@ -1,4 +1,4 @@
-.show-mobile, .discount-badge-mobile {
+.show-mobile {
     display: none !important;
 }
 
@@ -754,20 +754,9 @@
         display: none;
     }
 
-    .discount-badge {
-        display: none !important;
-    }
-
     .product-showcase-name {
         max-width: 80%;
         margin-left: auto;
-    }
-
-    .discount-badge-mobile {
-        display: block !important;
-        margin-top: 5px;
-        color: #999;
-        height: 20px;
     }
 
     .main-products-list .product-showcase:not(:nth-child(5n)) {

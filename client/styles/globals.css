@@ -2741,23 +2741,6 @@ a {
 	object-fit: contain;
 }
 
-.discount-badge {
-	position: absolute;
-	top: 129px;
-    right: 50%;
-    z-index: 999;
-	background: rgba(255, 235, 235, 0.95);
-    padding: 6px 15px;
-    font-size: .8rem;
-    font-weight: 700;
-    color: #e15856;
-    border-radius: 5px;
-    text-align: center;
-    transform: translateX(50%);
-	font-weight: bold;
-	box-shadow: 0 15px 28px #84848433;
-}
-
 .cart-item-amount-wrap {
 	width: 100%
 }

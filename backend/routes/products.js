@@ -135,40 +135,26 @@ router.post("/restore/:id", async (req, res) => {
 });
 
 // Upload a product
-router.post('/', upload.single('file'), async (req, res, next) => {
-	if (req.file) {
-		try {
-			var product_id = Date.now();
-			req.body.id = product_id;
+router.post('/', upload.single('file'), async (req, res) => {
+	if (!req.file) {
+		return res.status(400).json({ msg: 'יש לבחור תמונה למוצר.' });
+	}
 
-			const fileContent = req.file.buffer;
-			const params = {
-				Bucket: 'pryerek-product-thumbs',
-				Key: `${product_id}.jpg`, // File name you want to save as in S3
-				Body: fileContent,
-				ACL: 'public-read',
-				ContentType: 'image/png'
-			};
-		
-			// Uploading files to the bucket
-			s3.upload(params, (err, data) => {
-				if (err) {
-					throw err;
-				}
+	const id = Date.now();
+	try {
+		await s3.upload({
+			Bucket: 'pryerek-product-thumbs',
+			Key: `${id}.jpg`,
+			Body: req.file.buffer,
+			ACL: 'public-read',
+			ContentType: req.file.mimetype
+		}).promise();
 
-				let newProduct = new productModel(req.body);
-				newProduct.save();
-			});
-
-			res.json({
-				msg: 'מוצר נוסף בהצלחה',
-				id: product_id
-			});
-		} catch (e) {
-			console.log(e);
-		}
-	} else {
-		res.send('');
+		await productModel.create({ ...req.body, id });
+		return res.json({ msg: 'מוצר נוסף בהצלחה', id });
+	} catch (err) {
+		console.error(err);
+		return res.status(500).json({ msg: 'שמירת המוצר נכשלה. יש לנסות שוב.' });
 	}
 });
 

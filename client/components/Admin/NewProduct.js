@@ -7,6 +7,7 @@ const NewProduct = ({ tab }) => {
     const { categories, loading: categoriesLoading, error: categoriesError, retry: retryCategories } = useAdminCategories();
 
     const [ feedback, setFeedback ] = useState('');
+    const [ submitting, setSubmitting ] = useState(false);
     const [ name, setName ] = useState('');
     const [ min, setMin ] = useState('');
     const [ stock, setStock ] = useState(true);
@@ -33,14 +34,24 @@ const NewProduct = ({ tab }) => {
         });
     }, []);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        if (submitting) return;
         if (categoriesLoading || categoriesError || !categories.some((category) => String(category.id) === String(cat))) {
             setFeedback('יש לבחור קטגוריה קיימת לפני הוספת המוצר.');
             return;
         }
 
-        let fd = new FormData();
+        if (!image) {
+            setFeedback('יש לבחור תמונה למוצר.');
+            return;
+        }
+        if (image.size > 8 * 1024 * 1024) {
+            setFeedback('יש לבחור תמונה בגודל של עד 8 מגה־בייט.');
+            return;
+        }
+
+        const fd = new FormData();
 
         fd.append('name', name);
         fd.append('minAmount', min);
@@ -58,13 +69,16 @@ const NewProduct = ({ tab }) => {
         fd.append('accentColor', accentColor);
         fd.append('file', image);
 
-        axios.post(`${process.env.NEXT_PUBLIC_API_URL}/products/`, fd, {
-            headers: {
-                'content-type': 'multipart/form-data'
-            }
-        }).then((res) => {
-            setFeedback(res.data.msg);
-        });
+        setSubmitting(true);
+        setFeedback('');
+        try {
+            const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/products/`, fd);
+            setFeedback(data.msg || 'לא התקבל אישור לשמירת המוצר.');
+        } catch (err) {
+            setFeedback(err.response?.data?.msg || 'לא התקבל אישור לשמירת המוצר. יש לבדוק את החיבור ולנסות שוב.');
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     const handleCuteSelect = (e) => {
@@ -80,12 +94,12 @@ const NewProduct = ({ tab }) => {
             </div>
             
             <div className="input-group">
-                <input type="number" placeholder="כמות מינימום" value={ min } onChange={ (e) => setMin(e.target.value) } className="input-box" />
+                <input type="number" step="any" placeholder="כמות מינימום" value={ min } onChange={ (e) => setMin(e.target.value) } className="input-box" />
             </div>
 
             <div className="input-group">
                 <label htmlFor="">במלאי</label>
-                <select name="" id="">
+                <select value={ stock } onChange={ (e) => setStock(e.target.value === 'true') }>
                     <option value="true">כן</option>
                     <option value="false">לא</option>
                 </select>
@@ -120,7 +134,7 @@ const NewProduct = ({ tab }) => {
 
             <div className="input-group">
                 <label htmlFor="">סוג יחידה</label>
-                <select name="" id="" onClick={ (e) => setUnit(e.target.value) }>
+                <select value={ unit } onChange={ (e) => setUnit(e.target.value) }>
                     <option value={`ק"ג`}>ק"ג</option>
                     <option value={`יחידה`}>יחידה</option>
                     <option value={`both`}>ק״ג ויחידה</option>
@@ -130,21 +144,21 @@ const NewProduct = ({ tab }) => {
 
             <>
                 <div className="input-group">
-                    <input type="number" placeholder="מחיר ליחידה" value={ price } onChange={ (e) => setPrice(e.target.value) } className="input-box" />
+                    <input type="number" step="any" placeholder="מחיר ליחידה" value={ price } onChange={ (e) => setPrice(e.target.value) } className="input-box" />
                 </div>
 
                 <div className="input-group">
-                    <input type="number" placeholder="מחיר מבצע" value={ salePrice } onChange={ (e) => setSalePrice(e.target.value) } className="input-box" />
+                    <input type="number" step="any" placeholder="מחיר מבצע" value={ salePrice } onChange={ (e) => setSalePrice(e.target.value) } className="input-box" />
                 </div>
             </>
 
             <>
                 <div className="input-group">
-                    <input type="number" placeholder="מחיר לקילו" value={ priceKg } onChange={ (e) => setPriceKg(e.target.value) } className="input-box" />
+                    <input type="number" step="any" placeholder="מחיר לקילו" value={ priceKg } onChange={ (e) => setPriceKg(e.target.value) } className="input-box" />
                 </div>
 
                 <div className="input-group">
-                    <input type="number" placeholder="מחיר מבצע לקילו" value={ salePriceKg } onChange={ (e) => setSalePriceKg(e.target.value) } className="input-box" />
+                    <input type="number" step="any" placeholder="מחיר מבצע לקילו" value={ salePriceKg } onChange={ (e) => setSalePriceKg(e.target.value) } className="input-box" />
                 </div>
             </>
 
@@ -163,7 +177,7 @@ const NewProduct = ({ tab }) => {
             <div className="input-group">
                 <div className="cute-file-select">
                     <input type="file" id="file-select-product" onChange={ (e) => setImage(e.target.files[0]) }/>
-                    <button className="cute-btn" onClick={ (e) => handleCuteSelect(e) }>בחר תמונה</button>
+                    <button className="cute-btn" onClick={ (e) => handleCuteSelect(e) }>{ image?.name || 'בחר תמונה (חובה)' }</button>
                 </div>
             </div>
 
@@ -180,9 +194,9 @@ const NewProduct = ({ tab }) => {
                 </div>
             </div>
 
-            { feedback && <p id="new-product-feedback">{ feedback }</p> }
+            { feedback && <p role="status" id="new-product-feedback">{ feedback }</p> }
 
-            <input type="submit" disabled={ categoriesLoading || categoriesError || categories.length === 0 } value="הוספה" />
+            <input type="submit" disabled={ submitting || categoriesLoading || categoriesError || categories.length === 0 } value={ submitting ? 'שומר מוצר…' : 'הוספה' } />
         </form>
      );
 }

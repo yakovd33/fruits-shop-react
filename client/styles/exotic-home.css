@@ -4883,6 +4883,23 @@ body:not(.show-enable-toolbar) #enable-toolbar #enable-toolbar-trigger {
 	cursor: pointer;
 }
 
+.fruit-card-sign {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	padding: 0.22em 0.9em;
+	border: 1px solid var(--fruit-shadow);
+	border-inline-start: 4px solid var(--fruit-accent);
+	border-radius: 0.65em;
+	background: var(--fruit-soft);
+	color: #283029;
+	color: color-mix(in srgb, var(--fruit-title) 53%, #141814);
+	font-size: clamp(1rem, 0.95rem + 0.25vw, 1.12rem);
+	font-weight: 700;
+	line-height: 1.35;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
 .fruit-card-divider {
 	display: block;
 	width: 34px;

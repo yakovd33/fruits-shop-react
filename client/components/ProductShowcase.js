@@ -241,7 +241,6 @@ const ProductShowcase = ({
                 style={{ '--reveal-delay': `${revealDelayMs}ms` }}
                 onClick={openProductPopup}
             >
-                { badge && <span className="discount-badge">{ badge }</span> }
                 <img
                     src={image}
                     alt={name || "פרי וירק ארצנו"}
@@ -258,7 +257,11 @@ const ProductShowcase = ({
 
             <div className="product-showcase-textuals">
                 <div className="product-showcase-name" onClick={openProductPopup}>{ name }</div>
-                <span className="fruit-card-divider" aria-hidden="true"></span>
+                { badge ? (
+                    <span className="fruit-card-sign">{ badge }</span>
+                ) : (
+                    <span className="fruit-card-divider" aria-hidden="true"></span>
+                ) }
 
                 { description && (
                     <p className="fruit-card-desc">{ description }</p>
@@ -276,8 +279,6 @@ const ProductShowcase = ({
 
                     <span className="fruit-card-unit-label">/ { unitTranslations[selectedUnit] || unit }</span>
                 </div>
-
-                <span className="discount-badge-mobile">{ badge }</span>
             </div>
 
             {/* Central Variations / Quantity Block */}
