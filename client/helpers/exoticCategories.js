@@ -7,7 +7,7 @@ export const EXOTIC_CATEGORIES = [
 		description: 'פירות טרופיים ומיוחדים שנבחרים ידנית בשיא הבשלות — פיטאיה, פסיפלורה, ליצ׳י, קרמבולה ופירות יער.',
 		highlights: ['בחירה ידנית', 'קירור עד הדלת'],
 		accent: 'green',
-		menuImage: '/images/menu-images/exotic-fruits.png?v=2',
+		menuImage: '/images/menu-images/exotic-fruits.webp?v=2',
 		fallbackSubCategories: ['טרופיים', 'פירות יער', 'הדרים מיוחדים', 'פירות העונה']
 	},
 	{
@@ -18,7 +18,7 @@ export const EXOTIC_CATEGORIES = [
 		description: 'ירקות מיוחדים וזני שף צבעוניים שנקטפים טריים ממשקים נבחרים ומביאים צבע וטעם לכל מנה.',
 		highlights: ['קטיף יומי', 'זנים מיוחדים'],
 		accent: 'lime',
-		menuImage: '/images/menu-images/exotic-vegetables.png',
+		menuImage: '/images/menu-images/exotic-vegetables.webp',
 		fallbackSubCategories: ['ירקות שורש מיוחדים', 'עגבניות צבעוניות', 'ירקות שף', 'ירקות טריים']
 	},
 	{
@@ -39,7 +39,7 @@ export const EXOTIC_CATEGORIES = [
 		description: 'מארזי פרי אקזוטיים מעוצבים ומקוררים — מושלמים לאירוח, חגים או מתנה שמשאירה רושם.',
 		highlights: ['אריזת מתנה', 'משלוח מהיר'],
 		accent: 'rose',
-		menuImage: '/images/menu-images/fruit-boxes.png',
+		menuImage: '/images/menu-images/fruit-boxes.webp',
 		fallbackSubCategories: ['מארזי פירות אקזוטיים', 'מארזי אירוח', 'מארזי מתנה']
 	},
 	{
@@ -50,7 +50,7 @@ export const EXOTIC_CATEGORIES = [
 		description: 'מבחר פטריות גורמה, עלי בייבי טריים ועשבי תיבול ריחניים לבישול ולסלטים.',
 		highlights: ['נקי וטרי', 'איכות מסעדות'],
 		accent: 'mint',
-		menuImage: '/images/menu-images/greens-mushrooms.png',
+		menuImage: '/images/menu-images/greens-mushrooms.webp',
 		fallbackSubCategories: ['פטריות', 'עלים', 'עשבי תיבול']
 	},
 	{
@@ -61,7 +61,7 @@ export const EXOTIC_CATEGORIES = [
 		description: 'הטבות מיוחדות ומחירים מפנקים על פירות אקזוטיים וירקות מיוחדים שנבחרו השבוע.',
 		highlights: ['מחיר מיוחד', 'מתעדכן מדי שבוע'],
 		accent: 'magenta',
-		menuImage: '/images/menu-images/sales.png',
+		menuImage: '/images/menu-images/sales.webp',
 		fallbackSubCategories: ['מבצעי פירות', 'מבצעי ירקות', 'הטבות השבוע']
 	}
 ];
@@ -70,3 +70,11 @@ export const EXOTIC_CATEGORY_MAP = EXOTIC_CATEGORIES.reduce((acc, cat) => {
 	acc[cat.id] = cat;
 	return acc;
 }, {});
+
+export const getOptimizedMenuImage = (image) => {
+	if (typeof image !== 'string') return image;
+	return image.replace(
+		/^(\/images\/menu-images\/(?:exotic-fruits|exotic-vegetables|fruit-boxes|greens-mushrooms|sales))\.png(?=[?#]|$)/,
+		'$1.webp'
+	);
+};

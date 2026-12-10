@@ -104,7 +104,7 @@ const About = () => {
 
 						<div className="about-hero-visual-card">
 							<div className="about-hero-photo">
-								<img src="/images/orchard/orchard-banners/1.png" alt="פירות וירקות טריים מפרי וירק ארצנו" />
+								<img src="/images/orchard/orchard-banners/1.webp" alt="פירות וירקות טריים מפרי וירק ארצנו" />
 							</div>
 							<div className="about-hero-stats">
 								{ aboutStats.map((stat) => (
@@ -134,7 +134,7 @@ const About = () => {
 							</p>
 						</div>
 						<div className="about-story-media">
-							<img src="/images/logo-exotic.png" alt="פרי וירק ארצנו - פירות אקזוטיים" />
+							<img src="/images/logo-exotic.webp" alt="פרי וירק ארצנו - פירות אקזוטיים" />
 							<span className="about-story-caption">משלוחים בכל יום א׳–ה׳ · איסוף עצמי בתיאום מראש</span>
 						</div>
 					</div>

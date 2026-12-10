@@ -51,7 +51,7 @@ const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
                     </div>
 
                     <Link href="/" onClick={ () => setMobileNavTog(false) } className="header-mobile-logo">
-                        <img src="/images/logo-exotic.png" alt="פרי וירק ארצנו - פירות אקזוטיים" />
+                        <img src="/images/logo-exotic.webp" alt="פרי וירק ארצנו - פירות אקזוטיים" />
                     </Link>
 
                     <button
@@ -75,7 +75,7 @@ const Header = ({ cartTog, setCartTog, cartItems, setCartItems }) => {
                             <Link href="/">
                                 <div className="header-brand">
                                     <div id="header-logo">
-                                        <img src="/images/logo-exotic.png" alt="פרי וירק ארצנו - פירות אקזוטיים" />
+                                        <img src="/images/logo-exotic.webp" alt="פרי וירק ארצנו - פירות אקזוטיים" />
                                     </div>
                                 </div>
                             </Link>

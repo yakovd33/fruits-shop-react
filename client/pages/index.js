@@ -20,7 +20,7 @@ const heroSlides = [
 		ctaHref: null,
 		secondaryLabel: 'מארזי מתנה',
 		secondaryHref: '/category/28',
-		image: '/images/logo-exotic.png',
+		image: '/images/logo-exotic.webp',
 		imageAlt: 'פרי וירק ארצנו - פירות אקזוטיים',
 		isLogoArt: true
 	},
@@ -34,7 +34,7 @@ const heroSlides = [
 		ctaHref: '/category/2',
 		secondaryLabel: 'לכל המבחר',
 		secondaryHref: null,
-		image: '/images/menu-images/exotic-fruits.png?v=2',
+		image: '/images/menu-images/exotic-fruits.webp?v=2',
 		imageAlt: 'מבחר פירות אקזוטיים טריים',
 		isLogoArt: false
 	},
@@ -48,7 +48,7 @@ const heroSlides = [
 		ctaHref: '/category/28',
 		secondaryLabel: 'למבצעי השבוע',
 		secondaryHref: '/category/7',
-		image: '/images/menu-images/fruit-boxes.png',
+		image: '/images/menu-images/fruit-boxes.webp',
 		imageAlt: 'מארזי מתנה עם פירות אקזוטיים ופירות יער',
 		isLogoArt: false
 	},
@@ -62,7 +62,7 @@ const heroSlides = [
 		ctaHref: '/category/1',
 		secondaryLabel: 'עלים ופטריות',
 		secondaryHref: '/category/4',
-		image: '/images/menu-images/exotic-vegetables.png',
+		image: '/images/menu-images/exotic-vegetables.webp',
 		imageAlt: 'ירקות מיוחדים וירקות שף טריים',
 		isLogoArt: false
 	}
@@ -476,7 +476,7 @@ export default function Home({ cartItems, setCartItems, weeklyProducts, hotProdu
 				<section className="store-features-section">
 					<div className="store-container store-features-grid">
 						<Link href="/category/28" className="store-feature-tile">
-							<img src="/images/orchard/orchard-banners/1.png" alt="מארזי פרי אקזוטיים" loading="lazy" />
+							<img src="/images/orchard/orchard-banners/1.webp" alt="מארזי פרי אקזוטיים" loading="lazy" />
 							<div className="store-feature-scrim"></div>
 							<div className="store-feature-content">
 								<h3>מארזי פרי אקזוטיים</h3>
@@ -488,7 +488,7 @@ export default function Home({ cartItems, setCartItems, weeklyProducts, hotProdu
 						</Link>
 
 						<Link href="/category/25" className="store-feature-tile store-feature-tile--soft">
-							<img src="/images/hero-banners/2.png" alt="המיוחדים של העונה" loading="lazy" />
+							<img src="/images/hero-banners/2.webp" alt="המיוחדים של העונה" loading="lazy" />
 							<div className="store-feature-scrim"></div>
 							<div className="store-feature-content">
 								<h3>המיוחדים של העונה</h3>

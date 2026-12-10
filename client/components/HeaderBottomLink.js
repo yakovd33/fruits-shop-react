@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { AiOutlineArrowLeft } from 'react-icons/ai'
+import { getOptimizedMenuImage } from '../helpers/exoticCategories';
 
 const MENU_BASE_WIDTH = 560;
 const MENU_WIDE_WIDTH = 740;
@@ -19,7 +20,7 @@ const HeaderBottomLink = ({ linkId, categoryId, href, title, menuImage, subCateg
         href: `${href}/?subcategory=${encodeURIComponent(sub.name)}`
     }));
     const hasMany = links.length > 6;
-    const resolvedMenuImage = menuImage || (categoryId != null && categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
+    const resolvedMenuImage = getOptimizedMenuImage(menuImage) || (categoryId != null && categoryId < 6 ? `/images/header-categories/${ categoryId }.jpeg` : null);
     const isTransparentCutout = Boolean(menuImage);
 
     const handleOver = () => {

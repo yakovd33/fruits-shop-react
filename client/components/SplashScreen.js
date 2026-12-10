@@ -5,7 +5,7 @@ const SplashScreen = ({ isLeaving = false }) => {
 		<div className={`splash-screen splash-modern${isLeaving ? ' is-leaving' : ''}`} aria-live="polite">
 			<div className="splash-modern-inner">
 				<div className="splash-modern-logo">
-					<img src="/images/logo-exotic.png" alt="פרי וירק ארצנו - פירות אקזוטיים" />
+					<img src="/images/logo-exotic.webp" alt="פרי וירק ארצנו - פירות אקזוטיים" />
 				</div>
 				<div className="splash-modern-bar" aria-hidden="true">
 					<span className="splash-modern-bar-fill"></span>

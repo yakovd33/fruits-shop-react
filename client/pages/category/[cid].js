@@ -174,7 +174,7 @@ const Category = ({ cartItems, setCartItems }) => {
     const baseCategoryTitle = categoriesTitles[cid] || 'קטגוריה';
     const resolvedTitle = subcategory || baseCategoryTitle;
     const meta = categoryMeta[cid] || defaultCategoryMeta;
-    const heroImageSrc = EXOTIC_CATEGORY_MAP[cid]?.menuImage || `/images/categories/${ cid }.jpeg`;
+    const heroImageSrc = EXOTIC_CATEGORY_MAP[cid]?.menuImage || `/images/categories/${ cid }.${String(cid) === '5' ? 'webp' : 'jpeg'}`;
     const isCutoutHero = Boolean(EXOTIC_CATEGORY_MAP[cid]?.menuImage);
     const resultsLabel = products.length ? `${products.length} מוצרים` : 'אין מוצרים להצגה';
     const hasSubcategoryFilters = categorySubcategories.length > 0;

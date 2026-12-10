@@ -36,4 +36,7 @@ test('dropdown renders configured links, respects empty overrides and preserves 
     const automatic = render({});
     assert.match(automatic, /פרי &amp; נוסף/);
     assert.match(automatic, /subcategory=%D7%A4%D7%A8%D7%99%20%26%20/);
+    assert.match(render({ menuImage: '/images/menu-images/exotic-fruits.png?v=2' }), /exotic-fruits\.webp\?v=2/);
+    assert.match(render({ menuImage: 'https://example.com/exotic-fruits.png' }), /https:\/\/example\.com\/exotic-fruits\.png/);
+    assert.match(render({ menuImage: '/images/menu-images/custom.png' }), /\/images\/menu-images\/custom\.png/);
 });

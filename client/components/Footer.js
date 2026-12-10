@@ -10,7 +10,7 @@ const Footer = () => {
             <div className="boutique-footer-inner">
                 <div className="boutique-footer-brand">
                     <Link href="/" className="boutique-footer-logo">
-                        <img src="/images/logo-exotic.png" alt="פרי וירק ארצנו - פירות אקזוטיים" />
+                        <img src="/images/logo-exotic.webp" alt="פרי וירק ארצנו - פירות אקזוטיים" />
                     </Link>
                     <p>
                         מבחר בוטיק של פירות אקזוטיים וירקות מיוחדים שנבחרים ידנית מדי בוקר ומגיעים מצוננים עד הבית.

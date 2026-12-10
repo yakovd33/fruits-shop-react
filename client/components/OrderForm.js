@@ -203,7 +203,7 @@ const OrderForm = ({ setOrderFormTog }) => {
                     </div>
 
                     <div className="payment-btn" onClick={ () => handleSubmit('bit') }>
-                        <span className="icon bit"><img src="/images/bit_logo.png" alt="" /></span>
+                        <span className="icon bit"><img src="/images/bit_logo.webp" alt="" /></span>
                         <span className="text">Bit</span>
                     </div>
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { EXOTIC_CATEGORIES } from '../../helpers/exoticCategories';
+import { EXOTIC_CATEGORIES, getOptimizedMenuImage } from '../../helpers/exoticCategories';
 import useAdminCategories from '../../hooks/useAdminCategories';
 import TopMenuSubItems from './TopMenuSubItems';
 
@@ -188,7 +188,7 @@ const TopMenu = () => {
                             <div className="top-menu-item-content">
                                 <div className="top-menu-image">
                                     { (item.pendingImagePreview || item.menuImage) &&
-                                        <img src={item.pendingImagePreview || item.menuImage} alt={`תצוגה מקדימה: ${item.title || 'פריט תפריט'}`} />
+                                        <img src={item.pendingImagePreview || getOptimizedMenuImage(item.menuImage)} alt={`תצוגה מקדימה: ${item.title || 'פריט תפריט'}`} />
                                     }
                                     <label>
                                         בחירת תמונה
