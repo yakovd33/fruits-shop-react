@@ -6,6 +6,7 @@ import OrdersList from '../components/Admin/OrdersList';
 import Discounts from '../components/Admin/Discounts';
 import Gifts from '../components/Admin/Gifts';
 import Cities from '../components/Admin/Cities';
+import HomeSliders from '../components/Admin/HomeSliders';
 import MainSlider from '../components/Admin/MainSlider';
 import CategoriesList from '../components/Admin/CategoriesList';
 import Coupons from '../components/Admin/Coupons';
@@ -23,6 +24,7 @@ const Admin = () => {
         { id: 'coupons', label: 'קופונים' },
         { id: 'gifts', label: 'מתנות' },
         { id: 'cities', label: 'ערים' },
+        { id: 'home-sliders', label: 'סליידרי מוצרים' },
         { id: 'slider', label: 'סליידר ראשי' },
         { id: 'top-menu', label: 'תפריט עליון' }
     ];
@@ -71,6 +73,7 @@ const Admin = () => {
                         { tab === 'coupons' && <Coupons tab={ tab }/> }
                         { tab === 'gifts' && <Gifts tab={ tab }/> }
                         { tab === 'cities' && <Cities tab={ tab }/> }
+                        { tab === 'home-sliders' && <HomeSliders /> }
                         { tab === 'slider' && <MainSlider tab={ tab }/> }
                         { tab === 'top-menu' && <TopMenu /> }
                     </div>

@@ -5,6 +5,7 @@ import ProductShowcase from "../components/ProductShowcase";
 import ProductStrip from "../components/ProductStrip";
 import ScrollReveal from "../components/Home/ScrollReveal";
 import { EXOTIC_CATEGORIES } from "../helpers/exoticCategories";
+import { defaultSliderSources, getSliderOptions } from '../helpers/homeSliders';
 import { useDragScroll } from "../hooks/useDragScroll";
 import { AiOutlineArrowLeft, AiOutlineSearch, AiOutlineClose, AiOutlineRight, AiOutlineLeft } from 'react-icons/ai';
 import "react-multi-carousel/lib/styles.css";
@@ -73,7 +74,7 @@ const categoryFilters = [
 	...EXOTIC_CATEGORIES.map((cat) => ({ label: cat.title, value: cat.id }))
 ];
 
-export default function Home({ cartItems, setCartItems, weeklyProducts, hotProducts, allProducts, categoryRows = [] }) {
+export default function Home({ cartItems, setCartItems, allProducts, categoryRows = [] }) {
 	const [products, setProducts] = useState(allProducts || []);
 	const [hasMore, setHasMore] = useState((allProducts || []).length > 15);
 	const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -204,9 +205,6 @@ export default function Home({ cartItems, setCartItems, weeklyProducts, hotProdu
 	};
 
 	const activeHero = heroSlides[activeHeroIndex] || heroSlides[0];
-	const spotlightProducts = (weeklyProducts && weeklyProducts.length)
-		? weeklyProducts
-		: (hotProducts && hotProducts.length ? hotProducts : []);
 
 	return (
 		<div className="boutique-store">
@@ -430,46 +428,30 @@ export default function Home({ cartItems, setCartItems, weeklyProducts, hotProdu
 				</div>
 			</section>
 
-			{/* Category Rows — One Row Per Exotic Category */}
-			{ categoryRows.length > 0 && (
+			{categoryRows.length > 0 && (
 				<div className="store-category-rows">
-					{ categoryRows.map((row) => (
-						<section
-							key={ row.id }
-							className={`store-category-row store-category-row--${row.accent || 'green'}`}
-							id={`home-cat-${row.id}`}
-						>
-							<div className="store-container">
-								<ProductStrip
-									cartItems={ cartItems }
-									setCartItems={ setCartItems }
-									eyebrow={ row.eyebrow }
-									title={ row.title }
-									seeAllLink={ row.href }
-									variant={`category-row category-row--${row.accent || 'green'}`}
-									products={ row.products }
-								/>
-							</div>
-						</section>
-					)) }
+					{categoryRows.map((row) => {
+						const weekly = row.source === 'weekly';
+						const accent = row.accent || 'green';
+						return (
+							<section key={row.sectionId} id={row.sectionId}
+								className={weekly ? 'store-spotlight-section' : `store-category-row store-category-row--${accent}`}>
+								<div className="store-container">
+									<ProductStrip
+										cartItems={cartItems}
+										setCartItems={setCartItems}
+										eyebrow={row.eyebrow}
+										title={row.title}
+										seeAllLink={row.href}
+										variant={weekly ? 'clean-strip' : `category-row category-row--${accent}`}
+										products={row.products}
+									/>
+								</div>
+							</section>
+						);
+					})}
 				</div>
-			) }
-
-			{/* Weekly Spotlight Strip */}
-			{ spotlightProducts.length > 0 && (
-				<section className="store-spotlight-section" id="weekly-deals">
-					<div className="store-container">
-						<ProductStrip
-							cartItems={cartItems}
-							setCartItems={setCartItems}
-							eyebrow="הבחירות החמות"
-							title="מומלצי השבוע"
-							variant="clean-strip"
-							products={spotlightProducts}
-						/>
-					</div>
-				</section>
-			) }
+			)}
 
 			{/* 2-Card Clean Feature Strip */}
 			<ScrollReveal>
@@ -505,45 +487,36 @@ export default function Home({ cartItems, setCartItems, weeklyProducts, hotProdu
 	);
 }
 
-export async function getStaticProps(context) {
-	const apiBase = process.env.NEXT_PUBLIC_API_URL;
-	const [ weeklyRes, hotRes, allRes, slidesRes, ...categoryResponses ] = await Promise.all([
-		axios.get(apiBase + "/products/?isRecommended=true").catch(() => ({ data: { products: [] } })),
-		axios.get(apiBase + "/products/?isHomepage=true").catch(() => ({ data: { products: [] } })),
-		axios.get(apiBase + "/products/?page=1").catch(() => ({ data: { products: [] } })),
-		axios.get(apiBase + "/slides").catch(() => ({ data: [] })),
-		...EXOTIC_CATEGORIES.map((cat) =>
-			axios
-				.get(`${apiBase}/products/?page=1&category_id=${cat.id}`)
-				.then((res) => ({
-					id: cat.id,
-					title: cat.title,
-					eyebrow: cat.eyebrow,
-					href: cat.href,
-					accent: cat.accent,
-					products: res.data?.products || []
-				}))
-				.catch(() => ({
-					id: cat.id,
-					title: cat.title,
-					eyebrow: cat.eyebrow,
-					href: cat.href,
-					accent: cat.accent,
-					products: []
-				}))
-		)
+export async function getStaticProps() {
+	const api = process.env.NEXT_PUBLIC_API_URL;
+	const getProducts = (query) => axios.get(`${api}/products/?${query}`)
+		.then(({ data }) => data.products || [])
+		.catch(() => []);
+
+	const [settings, categories, allProducts] = await Promise.all([
+		axios.get(api + '/home-sliders').then(({ data }) => data).catch(() => null),
+		axios.get(api + '/categories').then(({ data }) => data).catch(() => []),
+		getProducts('page=1')
 	]);
+	const options = getSliderOptions(categories);
+	const sources = (settings ?? defaultSliderSources).filter(source => options.has(source));
+	const productsBySource = new Map(await Promise.all([...new Set(sources)].map(async source => {
+		if (source === 'weekly') {
+			const weekly = await getProducts('isRecommended=true');
+			return [source, weekly.length ? weekly : await getProducts('isHomepage=true')];
+		}
+		return [source, await getProducts(`page=1&category_id=${source}`)];
+	})));
 
-	const categoryRows = categoryResponses.filter((row) => Array.isArray(row.products) && row.products.length > 0);
+	const categoryRows = sources.map((source, index) => {
+		const sectionId = source === 'weekly' ? 'weekly-deals' : `home-cat-${source}`;
+		const { title, href = null, eyebrow = '', accent = 'green' } = options.get(source);
+		return {
+			source, title, href, eyebrow, accent,
+			sectionId: sources.indexOf(source) === index ? sectionId : `${sectionId}-${index}`,
+			products: productsBySource.get(source)
+		};
+	}).filter(row => row.products.length);
 
-	return {
-		props: {
-			weeklyProducts: weeklyRes.data?.products || [],
-			hotProducts: hotRes.data?.products || [],
-			allProducts: allRes.data?.products || [],
-			slides: slidesRes.data || [],
-			categoryRows,
-		},
-		revalidate: 5
-	};
+	return { props: { allProducts, categoryRows }, revalidate: 5 };
 }

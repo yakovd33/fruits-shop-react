@@ -54,6 +54,7 @@ app.use('/coupons', couponsRouter);
 app.use('/gifts', giftsRouter);
 app.use('/cities', citiesRouter);
 app.use('/slides', slidesRouter);
+app.use('/home-sliders', require('./routes/homeSliders'));
 app.use('/subcategories', subcategoriesRouter);
 app.use('/categories', categoriesRouter);
 app.use('/top-menu', topMenuRouter);

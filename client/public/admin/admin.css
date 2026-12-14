@@ -1179,3 +1179,25 @@ input[type="submit"] {
         font-size: 0.92rem;
     }
 }
+
+.home-sliders-editor fieldset {
+    border: 0;
+    padding: 0;
+}
+
+.home-slider-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-block: 12px;
+}
+
+.home-slider-controls select,
+.home-slider-controls button {
+    font: inherit;
+    padding: 6px 12px;
+    border: 1px solid #cbd5ca;
+    border-radius: 8px;
+    background: white;
+}
