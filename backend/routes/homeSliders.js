@@ -21,14 +21,9 @@ router.put('/', async (req, res, next) => {
     }
 
     try {
-        // The storefront also supports these built-in category pages.
-        const supported = new Set(['weekly', '2', '1', '25', '28', '4', '7']);
-        const custom = sources.filter(source => !supported.has(source)).map(Number);
-        if (custom.length) {
-            const existing = await Category.distinct('id', { id: { $in: custom } });
-            existing.forEach(id => supported.add(String(id)));
-        }
-        if (sources.some(source => !supported.has(source))) {
+        const categoryIds = sources.filter(source => source !== 'weekly').map(Number);
+        const existing = new Set((await Category.distinct('id', { id: { $in: categoryIds } })).map(String));
+        if (sources.some(source => source !== 'weekly' && !existing.has(source))) {
             return res.status(400).json({ message: 'אחת הקטגוריות כבר אינה זמינה' });
         }
         await HomeSliders.findByIdAndUpdate('home', { $set: { sources } }, { upsert: true });

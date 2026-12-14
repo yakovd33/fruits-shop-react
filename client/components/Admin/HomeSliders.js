@@ -17,8 +17,9 @@ export default function HomeSliders() {
         Promise.all([axios.get(api + '/categories'), axios.get(api + '/home-sliders')])
             .then(([categories, settings]) => {
                 if (!active) return;
-                setOptions(getSliderOptions(categories.data));
-                setSources(settings.data ?? defaultSliderSources);
+                const sliderOptions = getSliderOptions(categories.data);
+                setOptions(sliderOptions);
+                setSources(settings.data ?? defaultSliderSources.filter(source => sliderOptions.has(source)));
             })
             .catch(() => { if (active) setMessage('טעינת הסליידרים נכשלה'); });
         return () => { active = false; };
