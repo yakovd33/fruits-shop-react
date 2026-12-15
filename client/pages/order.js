@@ -7,7 +7,7 @@ import { FaApplePay } from 'react-icons/fa';
 import OrderGiftItem from '../components/OrderGiftItem';
 import BitIcon from '../components/Cart/BitIcon';
 import Image from 'next/image';
-import { getFreeShippingStatus } from '../helpers/CartHelper';
+import { calculateCartSummary, formatMoney, getCartSaleSubtotal, getFreeShippingStatus } from '../helpers/CartHelper';
 
 const OrderPage = ({ cartItems = [] }) => {
     const [ fullname, setFullname ] = useState('');
@@ -22,7 +22,10 @@ const OrderPage = ({ cartItems = [] }) => {
     const [ isEmptyFields, setIsEmptyFields ] = useState(false);
     const [ paymentUrl, setPaymentUrl ] = useState(null);
     const [ termsAgreed, setTermsAgreed ] = useState(false);
+    const [ saleSubtotal, setSaleSubtotal ] = useState(0);
+    const [ productDiscount, setProductDiscount ] = useState(0);
     const [ cartAmount, setCartAmount ] = useState(0);
+    const [ resolvedCartItems, setResolvedCartItems ] = useState([]);
     const [ gifts, setGifts ] = useState([]);
     const [ chosenGift, setChosenGift ] = useState(null);
     const [ cities, setCities ] = useState([]);
@@ -46,20 +49,70 @@ const OrderPage = ({ cartItems = [] }) => {
     }, [ paymentUrl ]);
 
     useEffect(() => {
-        if (Array.isArray(cartItems) && cartItems.length) {
-            const subtotal = cartItems.reduce((sum, item) => {
-                const price = Number(item.price) || 0;
-                const amount = Number(item.amount) || 0;
-                return sum + price * amount;
-            }, 0);
-            setCartAmount(subtotal);
-            return;
-        }
+        let isMounted = true;
 
-        if (typeof window !== 'undefined') {
-            const storedPrice = Number(window.localStorage.getItem('cart-price')) || 0;
-            setCartAmount(storedPrice);
-        }
+        const resolveItems = () => {
+            if (Array.isArray(cartItems) && cartItems.length) {
+                return cartItems;
+            }
+
+            if (typeof window !== 'undefined') {
+                try {
+                    const storedCart = JSON.parse(window.localStorage.getItem('cart'));
+                    if (Array.isArray(storedCart) && storedCart.length) {
+                        return storedCart;
+                    }
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            return [];
+        };
+
+        const updateTotals = async () => {
+            const items = resolveItems();
+
+            if (isMounted) {
+                setResolvedCartItems(items);
+            }
+
+            if (!items.length) {
+                if (isMounted) {
+                    setSaleSubtotal(0);
+                    setProductDiscount(0);
+                    setCartAmount(0);
+                }
+                return;
+            }
+
+            try {
+                const summary = await calculateCartSummary(items);
+
+                if (!isMounted) {
+                    return;
+                }
+
+                setSaleSubtotal(summary.saleSubtotal);
+                setProductDiscount(summary.appliedProductDiscount);
+                setCartAmount(summary.subtotalAfterDiscounts);
+            } catch (error) {
+                if (!isMounted) {
+                    return;
+                }
+
+                const fallbackSubtotal = getCartSaleSubtotal(items);
+                setSaleSubtotal(fallbackSubtotal);
+                setProductDiscount(0);
+                setCartAmount(fallbackSubtotal);
+            }
+        };
+
+        updateTotals();
+
+        return () => {
+            isMounted = false;
+        };
     }, [ cartItems ]);
 
     useEffect(() => {
@@ -81,6 +134,12 @@ const OrderPage = ({ cartItems = [] }) => {
             }
         }
     }, []);
+
+    useEffect(() => {
+        if (couponCode && cartAmount > 0) {
+            validateCoupon(couponCode, { silent: true });
+        }
+    }, [ cartAmount ]);
 
     useEffect(() => {
         if (cartAmount >= 250) {
@@ -237,23 +296,16 @@ const OrderPage = ({ cartItems = [] }) => {
     const selectedCityOption = cityOptions.find((option) => option.value === city) || null;
 
     const { isFreeShipping } = useMemo(() => {
-        let itemsForShipping = cartItems;
-        if ((!Array.isArray(itemsForShipping) || !itemsForShipping.length) && typeof window !== 'undefined') {
-            try {
-                itemsForShipping = JSON.parse(window.localStorage.getItem('cart')) || [];
-            } catch (error) {
-                itemsForShipping = [];
-            }
-        }
-        return getFreeShippingStatus(itemsForShipping, cartAmount);
-    }, [ cartItems, cartAmount ]);
+        return getFreeShippingStatus(resolvedCartItems, cartAmount);
+    }, [ resolvedCartItems, cartAmount ]);
 
     const shippingMessage = city && !isFreeShipping && cityObject
         ? `עלות משלוח עבור ${cityObject.name} היא ${cityObject.price}₪`
         : 'משלוח חינם בקנייה מ-75₪ או ברכישת 3 יח׳ מאותו מוצר.';
 
     const shippingCost = isFreeShipping ? 0 : cityObject ? Number(cityObject.price) || 0 : null;
-    const payableTotal = Math.max((cartAmount || 0) - couponDiscount + (shippingCost || 0), 0);
+    const hasProductDiscount = productDiscount >= 0.01;
+    const payableTotal = formatMoney(Math.max((cartAmount || 0) - couponDiscount + (shippingCost || 0), 0));
 
     return (
         <main className="order-page">
@@ -408,12 +460,18 @@ const OrderPage = ({ cartItems = [] }) => {
                             <ul>
                                 <li>
                                     <span>סכום ביניים</span>
-                                    <strong>{ cartAmount }₪</strong>
+                                    <strong>{ formatMoney(saleSubtotal) }₪</strong>
                                 </li>
+                                { hasProductDiscount && (
+                                    <li>
+                                        <span>מבצעים והנחות כמות</span>
+                                        <strong className="discount">-{ formatMoney(productDiscount) }₪</strong>
+                                    </li>
+                                ) }
                                 { couponDiscount > 0 && (
                                     <li>
                                         <span>קופון { couponCode }</span>
-                                        <strong className="discount">-{ couponDiscount }₪</strong>
+                                        <strong className="discount">-{ formatMoney(couponDiscount) }₪</strong>
                                     </li>
                                 ) }
                                 <li>
@@ -425,7 +483,7 @@ const OrderPage = ({ cartItems = [] }) => {
                             </ul>
                             <div className="order-summary-total">
                                 <span>סכום לתשלום</span>
-                                <strong>{ payableTotal }₪</strong>
+                                <strong>{ formatMoney(payableTotal) }₪</strong>
                             </div>
                             <div className="order-summary-payment-methods">
                                 <p>בחרו אמצעי תשלום</p>

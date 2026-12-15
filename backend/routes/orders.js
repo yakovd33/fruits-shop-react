@@ -45,19 +45,12 @@ router.get("/", async (req, res, next) => {
 // Get product discount
 const getProductDiscount = async (product_id, amount) => {
     try {
+        const numericAmount = Number(amount) || 0;
         let discounts = await discountModel.find({ product: product_id }).sort({ amount: 'descending' });
 
-        if (discounts.length == 1) {
-            // Only one discount for product
-            if (amount >= discounts[0].amount) {
-                return discounts[0].discount;
-            }
-        } else if (discounts.length) {
-            // More than one discount for product
-            for (var i = 0; i < discounts.length; i++) {
-                if (amount >= discounts[i].amount) {
-                    return discounts[i].discount;
-                }
+        for (var i = 0; i < discounts.length; i++) {
+            if (numericAmount >= Number(discounts[i].amount)) {
+                return Number(discounts[i].discount) || 0;
             }
         }
     } catch (e) {
@@ -80,7 +73,7 @@ router.post("/", async function (req, res, next) {
 
 		for (var i = 0; i < cart.length; i++) {
 			let productId = cart[i].id;
-			let amount = cart[i].amount;
+			let amount = Number(cart[i].amount) || 0;
 			let unit = cart[i].unit;
 			
 			let product = await Product.findOne({ _id: productId });
@@ -90,22 +83,23 @@ router.post("/", async function (req, res, next) {
 			}
 
 			if (product) {
-				let price = product.salePrice ? product.salePrice : product.price;
+				let price = Number(product.salePrice) ? Number(product.salePrice) : Number(product.price) || 0;
 
-				if (product.unit == 'both') {
-					let regularPrice = (unit == 'יחידה' || unit == 'חבילה') ? product.price : product.priceKg;
-					let salePrice = (unit == 'יחידה' || unit == 'חבילה') ? product.salePrice : product.salePriceKg;
-					price = salePrice ? salePrice : regularPrice;
+				if (product.unitType == 'both' || product.unit == 'both') {
+					const isUnitSelection = unit == 'יחידה' || unit == 'חבילה' || unit == 'unit';
+					let regularPrice = isUnitSelection ? Number(product.price) : (Number(product.priceKg) || Number(product.price));
+					let salePrice = isUnitSelection ? Number(product.salePrice) : Number(product.salePriceKg);
+					price = salePrice ? salePrice : (regularPrice || 0);
 				}
 
 				// Get discounts
 				let discount = await getProductDiscount(productId, amount);
 				
-				final_price += price * amount - discount;
+				final_price += Math.max(price * amount - discount, 0);
 			}
 		}
 
-		const cartSubtotal = final_price;
+		const cartSubtotal = Math.round(final_price * 100) / 100;
 		if (req.body.gift) {
 			const giftProduct = await Product.findOne({ id: req.body.gift });
 			if (giftProduct && giftProduct.isDeleted) {
@@ -126,7 +120,7 @@ router.post("/", async function (req, res, next) {
 			req.body.couponCode = null;
 		}
 
-		final_price = Math.max(cartSubtotal - couponDiscount, 0);
+		final_price = Math.round(Math.max(cartSubtotal - couponDiscount, 0) * 100) / 100;
 		req.body.couponDiscount = couponDiscount;
 
 		if (cartSubtotal < 250) {
@@ -140,7 +134,7 @@ router.post("/", async function (req, res, next) {
 			// Get shipping price
 			let city = await citiesModel.findOne({ _id: req.body.city });
 			let shipping_price = city?.price ? Number(city.price) : 0;
-			final_price += shipping_price;
+			final_price = Math.round((final_price + shipping_price) * 100) / 100;
 		}
 
 		req.body.price = final_price;

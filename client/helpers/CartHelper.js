@@ -26,6 +26,57 @@ export const getFreeShippingStatus = (cartItems = [], cartTotal = 0) => {
     };
 };
 
+export const formatMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
+export const getCartSaleSubtotal = (cartItems = []) => {
+    const items = Array.isArray(cartItems) ? cartItems : [];
+    const total = items.reduce((sum, item) => {
+        const price = Number(item?.price) || 0;
+        const amount = Number(item?.amount) || 0;
+        return sum + price * amount;
+    }, 0);
+    return formatMoney(total);
+};
+
+export const calculateCartSummary = async (cartItems = [], { apiUrl = process.env.NEXT_PUBLIC_API_URL, fetcher = axios.get } = {}) => {
+    const items = Array.isArray(cartItems) ? cartItems : [];
+    const saleSubtotal = getCartSaleSubtotal(items);
+
+    if (!items.length) {
+        return {
+            saleSubtotal: 0,
+            productDiscount: 0,
+            appliedProductDiscount: 0,
+            subtotalAfterDiscounts: 0,
+        };
+    }
+
+    const discountResponses = await Promise.all(items.map(async (item) => {
+        if (!item?.id) {
+            return 0;
+        }
+        try {
+            const response = await fetcher(`${apiUrl}/discounts/product_discount/${ item.id }/${ item.amount }`);
+            return Number(response?.data) || 0;
+        } catch (error) {
+            return 0;
+        }
+    }));
+
+    const productDiscount = formatMoney(
+        discountResponses.reduce((acc, value) => acc + Math.max(Number(value) || 0, 0), 0)
+    );
+    const subtotalAfterDiscounts = formatMoney(Math.max(saleSubtotal - productDiscount, 0));
+    const appliedProductDiscount = formatMoney(Math.max(saleSubtotal - subtotalAfterDiscounts, 0));
+
+    return {
+        saleSubtotal,
+        productDiscount,
+        appliedProductDiscount,
+        subtotalAfterDiscounts,
+    };
+};
+
 export const getCartDiscount = (cartItems, setDiscount) => {
     setDiscount(0);
 
